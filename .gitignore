@@ -1,0 +1,61 @@
+# Generated products, dependencies and release archives
+/build*/
+/vendor/
+/dist/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+*.component/
+*.vst3/
+*.app/
+*.pkg
+*.dmg
+*.zip
+*.tar.gz
+
+# Local recordings, listening tests, design drafts and personal presets
+/Test Audio/
+/Design/
+*.wav
+*.WAV
+*.aif
+*.aiff
+*.flac
+*.mp3
+*.m4a
+*.ugc
+*.ugcp
+!/tests/fixtures/two_tap.wav
+!/presets/OJD LP - Drive 5 Tone 5.ugcp
+!/presets/OJD HP - Drive 5 Tone 5.ugcp
+
+# Keep development journals, DI tooling and machine-specific helpers local.
+/*.md
+!/README.md
+!/CHANGELOG.md
+!/THIRD_PARTY_NOTICES.md
+/scripts/*
+!/scripts/build.py
+!/scripts/package.py
+
+# Local instructions, editor state, credentials and caches
+[Aa][Gg][Ee][Nn][Tt].[Mm][Dd]
+[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+AGENTS.override.md
+.agents/
+.codex/
+.idea/
+.vscode/
+.DS_Store
+._*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.mobileprovision
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
