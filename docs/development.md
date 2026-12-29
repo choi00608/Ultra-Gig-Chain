@@ -50,6 +50,10 @@ build/UGCAUBypassChecks
 build/UGCHostChecks_artefacts/Release/UGCHostChecks "$HOME/Library/Audio/Plug-Ins/VST3/Ultra Gig Chain.vst3"
 ```
 
+## 1.0.1 페달보드 검사
+
+UI 검사는 장비 수에 따른 페달 크기, 체인 끝의 추가 버튼, 스크롤과 선택 위치를 확인합니다. 같은 변경을 적용한 Standalone에서 장비를 6개에서 11개로 늘리며 마우스 휠, 좌우 버튼, 스크롤바 드래그와 장비 추가 후 자동 이동을 확인했습니다. 실제 트랙패드의 좌우 제스처는 별도로 검증하지 않았습니다.
+
 ## 1.0.0 검증 범위
 
 - M5 MacBook Air와 macOS 27에서 빌드와 설치를 확인했습니다. Apple Silicon과 Rosetta에서 AU 검증과 바이패스 복귀, VST3 로드·렌더링·상태 복원을 확인했습니다. 실제 Intel Mac 및 이전 macOS에서의 동작, Logic Pro 장시간 세션은 검증 범위에 포함되지 않습니다.
@@ -66,20 +70,20 @@ python3 scripts/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS.txt)
 ```
 
-`dist/`에서 같은 빌드의 네 파일을 한 세트로 관리하세요. 온라인 업데이트는 `v1.0.0`처럼 `v`와 세 자리 버전으로 구성한 정식 릴리스 태그를 사용합니다. 파일명을 바꾸면 업데이트 도구가 다운로드할 수 없습니다.
+`dist/`에서 같은 빌드의 네 파일을 한 세트로 관리하세요. 온라인 업데이트는 `v1.0.1`처럼 `v`와 세 자리 버전으로 구성한 정식 릴리스 태그를 사용합니다. 파일명을 바꾸면 업데이트 도구가 다운로드할 수 없습니다.
 
-| 1.0.0 릴리스 파일 | 용도 |
+| 1.0.1 릴리스 파일 | 용도 |
 |---|---|
-| `UltraGigChain-1.0.0-macOS-Universal.zip` | 사용자 설치용 세 번들, 업데이트 도구, 설치 안내, MIT 라이선스 및 외부 고지 |
-| `UltraGigChain-1.0.0-macOS-Universal-unsigned.pkg` | 시스템 전체 설치용 패키지. AU, VST3, 앱을 각각 선택 가능 |
+| `UltraGigChain-1.0.1-macOS-Universal.zip` | 사용자 설치용 세 번들, 업데이트 도구, 설치 안내, MIT 라이선스 및 외부 고지 |
+| `UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg` | 시스템 전체 설치용 패키지. AU, VST3, 앱을 각각 선택 가능 |
 | `install.sh` | [터미널 설치 및 업데이트 도구](../packaging/install.sh). ZIP 안에도 같은 파일 포함 |
 | `SHA256SUMS.txt` | 위 세 파일의 SHA-256 |
 
 패키징 시 ZIP과 패키지를 다시 풀어 원본과 비교하고 아키텍처 및 코드 서명을 확인합니다. 패키지에는 관리자 권한으로 실행되는 별도 설치 스크립트가 없습니다. 추가 검사는 아래 명령을 사용합니다.
 
 ```sh
-python3 packaging/tests/check_terminal_installer.py dist/UltraGigChain-1.0.0-macOS-Universal.zip
-python3 packaging/verify_installer.py dist/UltraGigChain-1.0.0-macOS-Universal-unsigned.pkg --check-choices
+python3 packaging/tests/check_terminal_installer.py dist/UltraGigChain-1.0.1-macOS-Universal.zip
+python3 packaging/verify_installer.py dist/UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg --check-choices
 ```
 
 첫 번째 검사는 임시 사용자 폴더와 모의 GitHub 응답으로 업데이트·개인 파일 보존·오류 복구를 검사합니다. 두 번째 검사는 macOS Installer에 가능한 일곱 가지 선택 조합을 조회합니다. 실제 시스템 폴더에는 설치하지 않습니다.

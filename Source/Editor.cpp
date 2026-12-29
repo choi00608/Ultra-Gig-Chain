@@ -916,7 +916,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
     juce::TooltipWindow tips{this, 650};
     juce::Label selectedName, footer, tuner, boardLabel, moduleMeters, ioLevels;
     juce::TextButton prevRig{"<"}, rigBrowser{"FACTORY RIGS"}, nextRig{">"};
-    juce::TextButton add{"+ ADD GEAR"}, save{"SAVE RIG"}, load{"OPEN RIG"}, moduleMenu{"PRESET"},
+    juce::TextButton save{"SAVE RIG"}, load{"OPEN RIG"}, moduleMenu{"PRESET"},
         tunerSetup{"TUNER SETTINGS"}, qualitySetup{"QUALITY"},
         ioSetup{"I/O"}, help{"HELP"};
     juce::TextButton on{"POWER"}, loadA{"LOAD MIC A IR"}, loadB{"LOAD MIC B IR"};
@@ -927,6 +927,28 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
     int tab=0,previousSlot=-1;
     juce::Viewport boardView, sectionView;
     juce::Component sectionContent;
+    static constexpr int boardHeight = 230, scrollHeight = 18, jackSpace = 24;
+    struct EndButton : juce::TextButton
+    {
+        void paintButton(juce::Graphics &g, bool over, bool down) override
+        {
+            const auto r = getLocalBounds().toFloat().reduced(1);
+            const auto gold = juce::Colour(0xffffb53e);
+            const auto centre = r.getCentre().translated(0, -15);
+            g.setColour(juce::Colour(down ? 0xff563819 : over ? 0xff3e2d19 : 0xff24211d));
+            g.fillRoundedRectangle(r, 10);
+            g.setColour(gold.withAlpha(over || hasKeyboardFocus(false) ? 1.f : .65f));
+            g.drawRoundedRectangle(r, 10, 1.5f);
+            g.setColour(gold);
+            g.fillEllipse(juce::Rectangle<float>(40, 40).withCentre(centre));
+            g.setColour(juce::Colour(0xff211b13));
+            g.fillRoundedRectangle(juce::Rectangle<float>(20, 3).withCentre(centre), 1);
+            g.fillRoundedRectangle(juce::Rectangle<float>(3, 20).withCentre(centre), 1);
+            g.setColour(gold);
+            g.setFont(juce::FontOptions(14, juce::Font::bold));
+            g.drawText(getButtonText(), r.withTop(centre.y + 29).withHeight(20), juce::Justification::centred);
+        }
+    } endAdd;
     struct Tile;
     struct Board : juce::Component, juce::DragAndDropTarget
     {
@@ -954,10 +976,14 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                 g.setColour(juce::Colours::black);
                 g.drawRect(0,y,getWidth(),42);
             }
-            g.setColour(juce::Colour(0xff040405));
-            if(!owner.tiles.empty()) g.drawLine(0,100,getWidth(),100,9);
-            g.setColour(juce::Colour(0xff484849));
-            if(!owner.tiles.empty()) g.drawLine(0,98,getWidth(),98,1.3f);
+            if (!owner.tiles.empty())
+            {
+                const int end = owner.tiles.back()->getRight() + 18;
+                g.setColour(juce::Colour(0xff040405));
+                g.drawLine(0, 100, end, 100, 9);
+                g.setColour(juce::Colour(0xff484849));
+                g.drawLine(0, 98, end, 98, 1.3f);
+            }
             g.setColour(juce::Colour(0xff19191a));
             g.fillRect(getLocalBounds().removeFromBottom(43));
             g.setColour(juce::Colour(0xffffb53e));
@@ -992,10 +1018,9 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         ugc::ui::CabinetView cab;
         juce::Rectangle<float> body() const
         {
-            const auto k=owner.p.kind(slot);
-            const float w=std::min(getWidth()-24.f,k==Kind::amp?215.f:k==Kind::cabinet?180.f:150.f);
-            const float h=std::min(170.f,w*(k==Kind::amp?.66f:k==Kind::cabinet?1.04f:k==Kind::gate?1.53f:1.32f));
-            return juce::Rectangle<float>(w,h).withCentre({getWidth()*.5f,99.f});
+            const auto size = ugc::ui::hardwareSize(owner.p.kind(slot));
+            return juce::Rectangle<float>((float) size.x, (float) std::min(size.y, 164))
+                .withCentre({getWidth() * .5f, 96.f});
         }
         void sync()
         {
@@ -1515,7 +1540,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         moduleMeters.setFont(juce::FontOptions(10));
         for (auto *c : std::initializer_list<juce::Component *>{
                  &boardLabel,   &selectedName, &footer,     &tuner,
-                 &add,        &save,         &load,         &moduleMenu, &ioLevels,
+                 &save,        &load,         &moduleMenu,  &ioLevels,
                  &tunerSetup, &moduleMeters, &qualitySetup, &ioSetup,    &on,
                  &loadA,  &loadB,      &boardView,    &panel,        &help})
             addAndMakeVisible(c);
@@ -1541,7 +1566,12 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         { popup("Processing quality", {"$quality", "$smoothing"}, &qualitySetup); };
         boardView.setViewedComponent(&board, false);
         boardView.setScrollBarsShown(false, true);
-        boardView.setScrollBarThickness(6);
+        boardView.setScrollBarThickness(scrollHeight);
+        boardView.setSingleStepSizes(32, 16);
+        auto &scroll = boardView.getHorizontalScrollBar();
+        scroll.setComponentID("chain-scroll");
+        scroll.setName("Scroll FX chain");
+        scroll.setMouseCursor(juce::MouseCursor::LeftRightResizeCursor);
         boardView.setScrollOnDragMode(juce::Viewport::ScrollOnDragMode::never);
         on.setClickingTogglesState(true);
         tunerSetup.setButtonText("TUNER");
@@ -1583,7 +1613,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                    "$io_balance", "$mono_check", "$peak_hold", "$clip_hold"},
                   &ioSetup);
         };
-        add.onClick = [this] { addMenu(); };
+        endAdd.onClick = [this] { addMenu(endAdd); };
         save.onClick = [this] { choosePreset(true, false); };
         load.onClick = [this]
         {
@@ -1690,7 +1720,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                           "Check the number of free slots and the 64 MiB IR limit."));
                 }
                 else if(r==2) safe->p.remove(slot);
-                else if(r==3) safe->addMenu();
+                else if(r==3) safe->addMenu(safe->gear);
                 else
                 {
                     safe->p.placeBefore(slot,r==30?-1:r-10);
@@ -1710,7 +1740,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(all),[safe](int r)
         {
             if(!safe || !r) return;
-            if(r==50) safe->addMenu();
+            if(r==50) safe->addMenu(safe->all);
             else if(safe->p.present(r-1)) safe->select(r-1);
         });
     }
@@ -1753,7 +1783,9 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         addAndMakeVisible(meters);
         board.setName("Signal chain");
         sectionContent.setName("Detail groups");
-        boardView.getHorizontalScrollBar().setColour(juce::ScrollBar::thumbColourId,juce::Colour(0xff826337));
+        board.addAndMakeVisible(endAdd);
+        endAdd.setName("Add or restore FX at end of board");
+        endAdd.setMouseCursor(juce::MouseCursor::PointingHandCursor);
         sectionBack.setName("Previous detail groups");
         sectionNext.setName("Next detail groups");
         nextVoice.setName("Next preset");
@@ -1770,7 +1802,6 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         advanced.onClick=[this]{showTab(1);};
         expert.onClick=[this]{showTab(2);};
         all.onClick=[this]{chooseSlot();};
-        add.setButtonText("+ ADD FX");
         gear.onClick=[this]{gearMenu(selected,&gear);};
         save.setColour(juce::TextButton::textColourOffId,juce::Colour(0xffffb53e));
         prevVoice.onClick=[this]{presets(-1);};
@@ -1782,8 +1813,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         tempo.onClick=[this]{popup("Tempo and gain",{"$bpm","$input","$output"},&tempo);};
         tempo.setTooltip("Internal tempo and global input / output gain. Host tempo has priority.");
         for(auto *b:{&prevVoice,&nextVoice}) b->setTooltip("Cycle factory presets");
-        back.setTooltip("Previous gear");
-        forward.setTooltip("Next gear");
+        back.setTooltip("Scroll chain left");
+        forward.setTooltip("Scroll chain right");
         on.setTooltip("Power / bypass selected gear");
     }
     void paint(juce::Graphics &g) override
@@ -1802,7 +1833,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         g.drawText("CHAIN",125,31,75,19,juce::Justification::centredLeft);
         if(!p.present(selected))
         {
-            g.drawText("Use + ADD FX to add gear or restore a reserved slot.",getLocalBounds().withTrimmedTop(405),juce::Justification::centred);
+            g.drawText("Use " + endAdd.getButtonText() + " to add or restore gear.",
+                       getLocalBounds().withTrimmedTop(405), juce::Justification::centred);
             return;
         }
         ugc::ui::chassis(g,panel.getBounds().toFloat());
@@ -1818,8 +1850,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         if(width<500 || height<500) return;
         if(detail) detail->setBounds(getLocalBounds());
         int x=217;
-        const int button=std::min(107,(width-393)/8);
-        for(auto *b:{&load,&save,&all,&add})
+        const int button = std::min(120, (width - 393) / 7);
+        for (auto *b : {&load, &save, &all})
         {
             b->setBounds(x,13,button,38);
             x+=button+7;
@@ -1839,20 +1871,27 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         ioLevels.setBounds(width-327,65,222,36);
         back.setBounds(width-93,69,34,27);
         forward.setBounds(width-52,69,34,27);
-        boardView.setBounds(0,102,width,248);
-        int total=0;
-        auto weight=[&](Kind k)
-        {return k==Kind::amp?212:k==Kind::cabinet?184:k==Kind::eq || k==Kind::ir?176:k==Kind::preamp?160:143;};
-        for(auto &tile:tiles) total+=weight(p.kind(tile->slot));
-        const float scale=std::clamp((width-64.f)/std::max(1,total),.84f,1.16f);
-        x=std::max(29,(width-(int)(total*scale))/2);
-        for(auto &tile:tiles)
+        const bool followEnd = boardView.getViewPositionX() > 0 &&
+                               boardView.getViewArea().getRight() == board.getWidth();
+        boardView.setBounds(0, 102, width, boardHeight + scrollHeight);
+        // The viewport scrolls. The hardware and its jacks keep their design widths.
+        x = 32;
+        for (auto &tile : tiles)
         {
-            int tw=(int)(weight(p.kind(tile->slot))*scale);
-            tile->setBounds(x,0,tw,242);
-            x+=tw;
+            const int tw = ugc::ui::hardwareSize(p.kind(tile->slot)).x + jackSpace;
+            tile->setBounds(x, 0, tw, boardHeight);
+            x += tw;
         }
-        board.setSize(std::max(width,x+33),242);
+        x += 34;
+        if (endAdd.isVisible())
+        {
+            endAdd.setBounds(tiles.empty() ? 32 : x, 28, 108, 136);
+            x = endAdd.getRight() + 24;
+        }
+        board.setSize(std::max(width, x), boardHeight);
+        if (followEnd)
+            boardView.setViewPosition(board.getWidth() - width, 0);
+        updateBoardArrows();
         const bool present=p.present(selected);
         for(auto *b:{&moduleMenu,&gear,&basic,&advanced,&expert,&prevVoice,&nextVoice})
             b->setVisible(present);
@@ -2026,13 +2065,24 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             return;
         selected = s;
         rebuild();
+    }
+    void updateBoardArrows()
+    {
+        back.setEnabled(boardView.getViewPositionX() > 0);
+        forward.setEnabled(boardView.getViewArea().getRight() < board.getWidth());
+    }
+    void revealSelection()
+    {
+        const auto view = boardView.getViewArea();
+        if (view.isEmpty()) return;
         for (auto &tile : tiles)
-            if (tile->slot == s)
+            if (tile->slot == selected)
             {
-                auto pos = boardView.getViewPositionX();
-                if (boardView.getWidth() > 0 &&
-                    (tile->getX() < pos || tile->getRight() > pos + boardView.getWidth()))
-                    boardView.setViewPosition(std::max(0, tile->getX() - 18), 0);
+                const int left = tile->index == 0 ? 0 : tile->getX();
+                const int right = tile == tiles.back() ? board.getWidth() : tile->getRight();
+                boardView.setViewPosition(std::clamp(view.getX(), right - view.getWidth(), left), 0);
+                updateBoardArrows();
+                break;
             }
     }
     void rebuild(bool keepDetail = false)
@@ -2065,7 +2115,14 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                 board.addAndMakeVisible(*tile);
                 tiles.push_back(std::move(tile));
             }
-        boardLabel.setText(juce::String((int)tiles.size())+" / 16   +"+juce::String(available())+" free",juce::dontSendNotification);
+        const int freeSlots = available();
+        const bool full = tiles.size() == slots;
+        endAdd.setVisible(!full);
+        endAdd.setButtonText(freeSlots ? "ADD FX" : "RESTORE");
+        endAdd.toFront(false);
+        endAdd.setTooltip(freeSlots ? "Add an effect at the end or restore removed gear"
+                                    : "Restore a reserved effect");
+        boardLabel.setText(juce::String((int)tiles.size())+" / 16   +"+juce::String(freeSlots)+" free",juce::dontSendNotification);
         if(previousSlot!=selected) sectionView.setViewPosition(0,0);
         previousSlot=selected;
         primaryKeys.clear();
@@ -2577,14 +2634,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         nextVoice.setEnabled(k!=Kind::ir);
         refreshVoice();
         showTab(tab);
-        for (auto &tile : tiles)
-            if (tile->slot == selected)
-            {
-                auto pos = boardView.getViewPositionX();
-                if (boardView.getWidth() > 0 &&
-                    (tile->getX() < pos || tile->getRight() > pos + boardView.getWidth()))
-                    boardView.setViewPosition(std::max(0, tile->getX() - 18), 0);
-            }
+        revealSelection();
         repaint();
     }
     void eqBand(int band)
@@ -2594,7 +2644,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             keys.push_back("b" + juce::String(band) + "_" + suffix);
         popup("EQ / BAND " + juce::String(band + 1), keys, graph.get());
     }
-    void addMenu()
+    void addMenu(juce::Component &anchor)
     {
         juce::PopupMenu menu;
         auto free=available();
@@ -2612,7 +2662,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             menu.addSubMenu("Restore removed gear", restore);
         juce::Component::SafePointer<Impl> safe(this);
         menu.showMenuAsync(
-            juce::PopupMenu::Options().withTargetComponent(add),
+            juce::PopupMenu::Options().withTargetComponent(anchor),
             [safe,generation=p.rigGeneration()](int r)
             {
                 if (!safe || r == 0 || generation!=safe->p.rigGeneration()) return;
@@ -2626,7 +2676,11 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                     if(r>=(int)Kind::count) return;
                     int s = safe->p.add((Kind)r);
                     if (s >= 0)
+                    {
+                        // The first free automation slot may precede existing gear after a reorder.
+                        safe->p.placeBefore(s, -1);
                         safe->selected = s;
+                    }
                     else
                     {
                         safe->presetNotice = "All slots reserved. Restore removed gear or start a new instance.";
@@ -2977,13 +3031,9 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                          " / "+juce::String(outDb,1)+" dB    "+juce::String(outDb-p.state.getRawParameterValue("io_reference")->load(),1)+" VU",
                          juce::dontSendNotification);
         tempo.setButtonText(juce::String(p.displayBpm.load(),1)+" BPM");
-        auto scroll=[](juce::Viewport &v,juce::TextButton &left,juce::TextButton &right)
-        {
-            left.setEnabled(v.getViewPositionX()>0);
-            right.setEnabled(v.getViewPositionX()+v.getWidth()<v.getViewedComponent()->getWidth());
-        };
-        scroll(boardView,back,forward);
-        scroll(sectionView,sectionBack,sectionNext);
+        updateBoardArrows();
+        sectionBack.setEnabled(sectionView.getViewPositionX() > 0);
+        sectionNext.setEnabled(sectionView.getViewArea().getRight() < sectionContent.getWidth());
         refreshVoice();
         const auto kind = p.kind(selected);
         const bool linked = (kind == Kind::drive || kind == Kind::amp) &&
@@ -3011,7 +3061,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         if (!p.present(selected))
         {
             moduleMeters.setText({},juce::dontSendNotification);
-            footer.setText("Removed slots retain their automation. Use + ADD FX to restore them.",juce::dontSendNotification);
+            footer.setText("Removed slots retain their automation. Use " + endAdd.getButtonText() + " to restore them.",
+                           juce::dontSendNotification);
             return;
         }
         if (kind != p.kind(selected)) return;
@@ -3102,7 +3153,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
 };
 void UGCEditor::Impl::Board::itemDragMove(const SourceDetails &d)
 {
-    marker = getWidth() - 12;
+    marker = owner.tiles.empty() ? 32 : owner.tiles.back()->getRight();
     for (auto &t : owner.tiles)
         if (d.localPosition.x < t->getBounds().getCentreX())
         {

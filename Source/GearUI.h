@@ -13,6 +13,7 @@ struct CabinetView
 };
 void logo(juce::Graphics &, juce::Rectangle<float>);
 void chassis(juce::Graphics &, juce::Rectangle<float>);
+juce::Point<int> hardwareSize(Kind);
 void hardware(juce::Graphics &, juce::Rectangle<float>, Kind, bool selected, bool enabled,
               const juce::String &, const CabinetView &, const std::array<float,6> &, int);
 class Theme : public juce::LookAndFeel_V4
@@ -22,6 +23,7 @@ class Theme : public juce::LookAndFeel_V4
     void drawRotarySlider(juce::Graphics &, int, int, int, int, float, float, float, juce::Slider &) override;
     void drawLinearSlider(juce::Graphics &, int, int, int, int, float, float, float,
                           juce::Slider::SliderStyle, juce::Slider &) override;
+    void drawScrollbar(juce::Graphics &, juce::ScrollBar &, int, int, int, int, bool, int, int, bool, bool) override;
     void drawButtonText(juce::Graphics &, juce::TextButton &, bool, bool) override;
     void drawButtonBackground(juce::Graphics &, juce::Button &, const juce::Colour &, bool, bool) override;
 };

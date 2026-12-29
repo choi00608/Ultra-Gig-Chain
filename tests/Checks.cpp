@@ -47,13 +47,6 @@ static void editorWorkflow(const juce::File &root)
 {
     using namespace ugc;
     UGCProcessor p;
-    p.add(Kind::eq);
-    p.add(Kind::ir);
-    p.add(Kind::preamp);
-    p.add(Kind::reverbPlus);
-    p.factoryModule(2, 3);
-    const int second = p.duplicate(2);
-    while (p.add(Kind::eq) >= 0) {}
     UGCEditor editor(p);
     auto click = [&](const char *title)
     {
@@ -75,6 +68,58 @@ static void editorWorkflow(const juce::File &root)
         require(juce::PNGImageFormat().writeImageToStream(image, data) &&
                     file.replaceWithData(data.getData(), data.getDataSize()), "workflow image");
     };
+    auto *board = namedControl(editor, "Signal chain");
+    auto *tail = dynamic_cast<juce::Button *>(namedControl(editor, "Add or restore FX at end of board"));
+    require(board && tail && tail->getParentComponent() == board && tail->onClick &&
+                tail->isVisible() && tail->getButtonText() == "ADD FX" && !findButton(editor, "+ ADD FX"),
+            "add button at chain end only");
+    auto pedalCount = [&] { return board->getNumChildComponents() - 1; }; // Exclude the add button.
+    auto *view = board->findParentComponentOfClass<juce::Viewport>();
+    require(view && view->getScrollBarThickness() >= 16, "usable chain scrollbar");
+    std::vector<juce::Rectangle<int>> initialBounds;
+    for (int i = 0; i < pedalCount(); ++i)
+        initialBounds.push_back(board->getChildComponent(i)->getBounds());
+    auto stableHardware = [&]
+    {
+        for (size_t i = 0; i < initialBounds.size(); ++i)
+            require(board->getChildComponent((int)i)->getBounds() == initialBounds[i],
+                    "unchanged gear size and placement");
+    };
+    save("chain-start");
+    auto *firstPedal = board->getChildComponent(0);
+    const juce::MouseEvent wheel(juce::Desktop::getInstance().getMainMouseSource(), {60, 60}, {},
+                                 0, 0, 0, 0, 0, firstPedal, firstPedal, {}, {}, {}, 0, false);
+    juce::MouseWheelDetails movement{};
+    movement.deltaY = -.1f;
+    firstPedal->mouseWheelMove(wheel, movement);
+    require(view->getViewPositionX() > 0, "vertical wheel over pedal scrolls the chain");
+    movement.deltaY = 0;
+    movement.deltaX = .1f;
+    firstPedal->mouseWheelMove(wheel, movement);
+    require(view->getViewPositionX() == 0, "horizontal scroll returns to start");
+    editor.setSize(1700, 1000);
+    stableHardware();
+    require(!view->getHorizontalScrollBar().isVisible() && view->getViewPositionX() == 0, "short board fits");
+    editor.setSize(1240, 860);
+    for (auto kind : {Kind::eq, Kind::ir, Kind::preamp, Kind::reverbPlus})
+    {
+        const auto slot = p.add(kind);
+        editor.selectSlot(slot);
+        stableHardware();
+        require(view->getHorizontalScrollBar().isVisible() && view->getViewPositionX() > 0 &&
+                view->getViewArea().contains(tail->getBounds()) &&
+                view->getViewArea().contains(board->getChildComponent(pedalCount()-1)->getBounds()),
+                "new pedal and next add button revealed together");
+    }
+    save("chain-end");
+    editor.setSize(920, 690);
+    stableHardware();
+    require(view->getViewArea().contains(tail->getBounds()), "right edge remains visible on resize");
+    p.factoryModule(2, 3);
+    const int second = p.duplicate(2);
+    while (p.add(Kind::eq) >= 0) {}
+    editor.selectSlot(0);
+    require(view->getViewPositionX() == 0 && !tail->isVisible(), "full board at start");
     std::vector<float> before;
     for (auto *param : p.getParameters())
         before.push_back(param->getValue());
@@ -113,8 +158,10 @@ static void editorWorkflow(const juce::File &root)
     }
     for (int i = 0; i < p.getParameters().size(); ++i)
         require(p.getParameters()[i]->getValue() == before[(size_t)i], "view changes leave automation untouched");
-    auto *board = namedControl(editor, "Signal chain");
-    require(board && board->getNumChildComponents() == slots, "16 visible slots");
+    require(pedalCount() == slots, "16 visible slots");
+    editor.selectSlot(slots - 1);
+    require(view->getViewArea().getRight() == board->getWidth(), "last slot and OUT visible at minimum size");
+    save("chain-full");
     editor.setSize(1240, 860);
     auto *drop = dynamic_cast<juce::DragAndDropTarget *>(board);
     require(drop != nullptr, "board accepts dragging");
@@ -144,7 +191,8 @@ static void editorWorkflow(const juce::File &root)
     click("Basic");
     p.remove(2);
     editor.selectSlot(second);
-    require(board->getNumChildComponents() == slots - 1 && p.add(Kind::amp) == -1, "removed slot stays reserved");
+    require(pedalCount() == slots - 1 && tail->isVisible() && tail->getButtonText() == "RESTORE" &&
+                tail->isEnabled() && p.add(Kind::amp) == -1, "removed slot stays reserved");
     juce::TemporaryFile rig(".ugc");
     require(p.savePreset(rig.getFile()), "save full board");
     p.restore(2);
@@ -152,7 +200,7 @@ static void editorWorkflow(const juce::File &root)
     require(p.loadPreset(rig.getFile()) && !p.present(2) && p.order()[0] == second, "restore board order and hidden slot");
     p.restore(2);
     editor.selectSlot(2);
-    require(board->getNumChildComponents() == slots && p.state.getRawParameterValue(first)->load() == initial &&
+    require(pedalCount() == slots && p.state.getRawParameterValue(first)->load() == initial &&
                 std::abs(p.state.getRawParameterValue(other)->load() - 11.5f) < .001f, "automation slot survived restore");
     auto *profile = p.state.getRawParameterValue(id(2,Kind::drive,"drive_link"));
     namedButton("Next preset")->onClick();
@@ -163,15 +211,17 @@ static void editorWorkflow(const juce::File &root)
     for (int i = 0; i < slots; ++i) p.remove(i);
     // The console test has no host event loop. Dispatch pending timers until this editor gets its tick.
     const auto deadline = juce::Time::getMillisecondCounterHiRes() + 2000;
-    while (board->getNumChildComponents() != 0 && juce::Time::getMillisecondCounterHiRes() < deadline)
+    while (pedalCount() != 0 && juce::Time::getMillisecondCounterHiRes() < deadline)
     {
         juce::Timer::callPendingTimersSynchronously();
         juce::Thread::sleep(10);
     }
-    require(board->getNumChildComponents()==0 && !findButton(editor,"POWER")->isVisible(), "empty board");
+    require(pedalCount() == 0 && tail->isVisible() && tail->isEnabled() && tail->getButtonText() == "RESTORE" &&
+                view->getViewArea().contains(tail->getBounds()) && !findButton(editor,"POWER")->isVisible(),
+            "empty board keeps the restore button available");
     p.restore(3);
     editor.selectSlot(3);
-    require(board->getNumChildComponents() == 1, "single pedal after clearing board");
+    require(pedalCount() == 1, "single pedal after clearing board");
     namedButton("Previous rig")->onClick();
     require(p.factoryOrigin() == 30, "wrap back from user state");
     namedButton("Next rig")->onClick();
@@ -179,6 +229,9 @@ static void editorWorkflow(const juce::File &root)
     namedButton("Next rig")->onClick();
     require(p.factoryOrigin() == 4, "rig display order");
     editor.selectSlot(3);
+    // Allow the status strip to refresh after the empty-board test before taking the screenshot.
+    juce::Thread::sleep(60);
+    juce::Timer::callPendingTimersSynchronously();
     save("rig-header");
     namedButton("Browse factory rigs")->onClick();
     auto *query = dynamic_cast<juce::TextEditor *>(namedControl(editor, "Find rig"));

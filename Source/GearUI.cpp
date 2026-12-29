@@ -162,15 +162,26 @@ void chassis(juce::Graphics &g, R area)
             g.drawLine(x+2,cy-3,x-2,cy+3,1.4f);
         }
 }
+juce::Point<int> hardwareSize(Kind k)
+{
+    if (k == Kind::amp) return {204, 134};
+    if (k == Kind::cabinet) return {172, 178};
+    if (k == Kind::preamp) return {144, 178};
+    if (k == Kind::eq) return {166, 178};
+    if (k == Kind::ir) return {160, 178};
+    if (k == Kind::drive) return {134, 178};
+    if (k == Kind::gate) return {116, 178};
+    return {126, 178};
+}
+
 // Miniature indicators are fixed at noon. Only actual status values are printed.
 void hardware(juce::Graphics &g,R r,Kind k,bool selected,bool enabled,const juce::String &display,
               const CabinetView &cabinet,const std::array<float,6> &bands,int count)
 {
     juce::Graphics::ScopedSaveState state(g);
     const bool amp=k==Kind::amp, cab=k==Kind::cabinet;
-    const float w=amp?204:cab?172:k==Kind::preamp?144:k==Kind::eq?166:k==Kind::ir?160:
-                  k==Kind::drive?134:k==Kind::gate?116:126;
-    const float h=amp?134:178, x=w*.5f;
+    const auto size = hardwareSize(k);
+    const float w = (float) size.x, h = (float) size.y, x = w * .5f;
     g.addTransform(juce::AffineTransform::scale(r.getWidth()/w,r.getHeight()/h).translated(r.getX(),r.getY()));
     const R box(0,0,w,h);
     const C paint = k==Kind::drive ? C(0xffbf3c1c) : k==Kind::compressor ? C(0xff317481) :
@@ -428,6 +439,23 @@ void Theme::drawLinearSlider(juce::Graphics &g, int x, int y, int w, int h, floa
     g.setColour(s.findColour(juce::Slider::thumbColourId));
     g.fillRect(cx - 10, pos - 1, 20.f, 2.f);
 }
+void Theme::drawScrollbar(juce::Graphics &g, juce::ScrollBar &bar, int x, int y, int width, int height,
+                          bool vertical, int start, int length, bool over, bool down)
+{
+    if (vertical || bar.getComponentID() != "chain-scroll")
+        return juce::LookAndFeel_V4::drawScrollbar(g, bar, x, y, width, height, vertical, start, length, over, down);
+
+    g.fillAll(C(0xff141415));
+    g.setColour(C(0xff3b3b3e));
+    g.fillRoundedRectangle(R(x, y, width, height).reduced(2), 5);
+    const auto thumb = R(start, y, length, height).reduced(2);
+    g.setColour(down ? cream : over ? C(0xffffce76) : amber);
+    g.fillRoundedRectangle(thumb, 5);
+    g.setColour(C(0xff674318));
+    for (int dx : {-5, 0, 5})
+        g.fillRoundedRectangle(thumb.getCentreX() + dx - 1, thumb.getCentreY() - 4, 2, 8, 1);
+}
+
 void Theme::drawButtonText(juce::Graphics &g,juce::TextButton &button,bool,bool)
 {
     auto text=button.getButtonText();

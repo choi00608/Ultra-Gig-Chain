@@ -2,7 +2,7 @@
 
 기타를 오디오 인터페이스에 연결하고 페달부터 마이크 프리앰프까지 한 화면에서 조절하는 macOS용 기타 이펙트 체인입니다. 31개 Rig 중 하나를 골라 바로 연주하거나, 드라이브의 클리핑 곡선부터 캐비넷 앞 마이크의 각도까지 직접 다듬을 수 있습니다.
 
-**1.0.0** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
+**1.0.1** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
 
 [설치와 업데이트](docs/installation.md) · [사용 설명서](docs/user-guide.md) · [FX별 세부 설정](docs/controls.md) · [소스 빌드](docs/development.md) · [변경 이력](CHANGELOG.md)
 
@@ -30,8 +30,8 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 ### 패키지 또는 ZIP으로 설치
 
-- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.0-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.0/UltraGigChain-1.0.0-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
-- **직접 복사**하려면 [UltraGigChain-1.0.0-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.0/UltraGigChain-1.0.0-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
+- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.1/UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
+- **직접 복사**하려면 [UltraGigChain-1.0.1-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.1/UltraGigChain-1.0.1-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
 
 번들은 ad-hoc 서명 상태이며 패키지는 미서명입니다. Developer ID 서명과 Apple 공증이 없어 macOS가 실행을 차단할 수 있습니다. 설치 후에는 DAW를 다시 여세요.
 
@@ -39,7 +39,7 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 1. 기타를 인터페이스의 악기 입력에 연결합니다. Logic Pro에서는 오디오 트랙의 **Audio FX** 슬롯에 Ultra Gig Chain을 추가하고 입력 모니터링을 켭니다.
 2. 왼쪽 위 **FACTORY RIGS**를 열어 **California Glass**를 선택합니다. 코드를 연주한 뒤 상단 화살표로 다음 Rig인 **Nashville Twang**과 피킹 반응을 비교해 보세요.
-3. 페달보드의 **Amp**를 고르고 **Gain**을 조절합니다. 신호는 왼쪽 **IN**에서 오른쪽 **OUT**으로 흐릅니다. 장비를 끌어 순서를 바꾸거나 **+ ADD FX**로 최대 16개까지 배치할 수 있습니다.
+3. 페달보드의 **Amp**를 고르고 **Gain**을 조절합니다. 신호는 왼쪽 **IN**에서 오른쪽 **OUT**으로 흐릅니다. 마지막 페달 오른쪽의 **ADD FX**로 최대 16개까지 배치하고, 장비를 끌어 순서를 바꿉니다. 장비를 추가해도 페달 크기는 유지됩니다. 긴 체인은 마우스 휠이나 하단의 주황색 스크롤바로 이동하세요.
 4. 더 세밀한 조절은 **Advanced**와 **Expert**에서 합니다. **HELP**를 누르면 해당 장비의 노브와 기능을 한국어 또는 영어로 볼 수 있습니다.
 5. **SAVE RIG**로 전체 체인을 저장합니다. 다른 Rig를 불러오면 현재 체인이 교체됩니다. 페달 하나만 보관하려면 해당 장비의 프리셋 메뉴에서 **Save this gear...**를 사용하세요.
 
