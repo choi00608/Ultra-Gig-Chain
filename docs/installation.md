@@ -27,20 +27,20 @@ macOS 12 이상에서 Apple Silicon과 Intel을 모두 지원하는 Universal 2 
 ```
 
 - 설치하지 않고 파일과 대상 경로만 확인하려면 명령 끝에 `--check`를 붙이세요.
-- 특정 정식 버전을 지정할 때는 `--version 1.0.1`처럼 입력하세요. 의도적으로 이전 버전으로 되돌릴 때만 `--allow-downgrade`를 추가합니다.
-- 오프라인 설치는 같은 릴리스의 `install.sh`, `UltraGigChain-1.0.1-macOS-Universal.zip`, `SHA256SUMS.txt`를 한 폴더에 둔 뒤 해당 폴더에서 다음 명령을 실행하세요. ZIP은 원래 이름 그대로 압축 상태로 둡니다.
+- 특정 정식 버전을 지정할 때는 `--version 1.0.2`처럼 입력하세요. 의도적으로 이전 버전으로 되돌릴 때만 `--allow-downgrade`를 추가합니다.
+- 오프라인 설치는 같은 릴리스의 `install.sh`, `UltraGigChain-1.0.2-macOS-Universal.zip`, `SHA256SUMS.txt`를 한 폴더에 둔 뒤 해당 폴더에서 다음 명령을 실행하세요. ZIP은 원래 이름 그대로 압축 상태로 둡니다.
 
 ```sh
-/bin/bash install.sh --archive UltraGigChain-1.0.1-macOS-Universal.zip
+/bin/bash install.sh --archive UltraGigChain-1.0.2-macOS-Universal.zip
 ```
 
 ## 패키지로 설치
 
-`UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg`를 열고 설치할 항목을 선택하세요. 기본값은 세 형식 모두입니다. 패키지는 아래 표의 시스템 폴더에 설치하며 사용자 폴더의 이전 설치본은 그대로 남습니다. 기존에 터미널로 설치했다면 사용자 폴더의 복사본도 있는지 먼저 확인하세요.
+`UltraGigChain-1.0.2-macOS-Universal-unsigned.pkg`를 열고 설치할 항목을 선택하세요. 기본값은 세 형식 모두입니다. 패키지는 아래 표의 시스템 폴더에 설치하며 사용자 폴더의 이전 설치본은 그대로 남습니다. 기존에 터미널로 설치했다면 사용자 폴더의 복사본도 있는지 먼저 확인하세요.
 
 ## ZIP으로 직접 설치
 
-`UltraGigChain-1.0.1-macOS-Universal.zip`을 풀고 Finder에서 **Shift + Command + G**로 아래 사용자 폴더를 엽니다. 폴더가 없으면 만든 뒤 필요한 번들을 통째로 복사하세요.
+`UltraGigChain-1.0.2-macOS-Universal.zip`을 풀고 Finder에서 **Shift + Command + G**로 아래 사용자 폴더를 엽니다. 폴더가 없으면 만든 뒤 필요한 번들을 통째로 복사하세요.
 
 | 항목 | 사용자 폴더 (터미널·ZIP) | 시스템 폴더 (패키지) |
 |---|---|---|
@@ -58,8 +58,8 @@ shasum -a 256 -c SHA256SUMS.txt --ignore-missing
 
 ## 소리 확인하기
 
-- **Logic Pro**에서 오디오 트랙을 만들고 기타가 연결된 입력을 선택합니다. **Audio FX → Audio Units**에서 Ultra Gig Chain을 찾습니다. 입력 모니터링을 켜거나 녹음된 DI를 재생합니다. 목록에 없다면 플러그인 관리자의 검색과 검증 결과를 확인합니다.
-- **VST3**를 지원하는 DAW에서 사용자 VST3 폴더를 다시 검색한 뒤 오디오 트랙의 이펙트 슬롯에 추가합니다.
+- **Logic Pro**에서 오디오 트랙을 만들고 기타가 연결된 입력을 선택합니다. **Audio FX → Audio Units → WhiteSnake Studios → Ultra Gig Chain**을 선택합니다. 제조사명 변경 전 배포본은 **Ultra Gig Chain** 아래에 있습니다. 입력 모니터링을 켜거나 녹음된 DI를 재생합니다. 목록에 없다면 플러그인 관리자의 검색과 검증 결과를 확인합니다.
+- **VST3**를 지원하는 DAW에서 사용자 VST3 폴더를 다시 검색한 뒤 오디오 트랙의 이펙트 슬롯에 **Ultra Gig Chain**을 추가합니다. 제조사별로 정렬하면 **WhiteSnake Studios**에서 찾을 수 있습니다.
 - **Standalone**은 설치한 앱을 열고 **Options**에서 오디오 인터페이스와 입출력 채널을 지정합니다. 오디오 입력 권한을 허용합니다. 입력 음소거 안내가 나타나면 출력 신호가 입력으로 되돌아오지 않는지 확인한 후 해제합니다.
 - 원음이 두 번 들리면 인터페이스의 다이렉트 모니터와 소프트웨어 모니터가 함께 켜져 있는지 확인합니다.
 

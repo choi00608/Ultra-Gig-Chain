@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Universal architectures")
-project(UltraGigChain VERSION 1.0.1 LANGUAGES C CXX)
+project(UltraGigChain VERSION 1.0.2 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_subdirectory(vendor/JUCE-9.0.5)
@@ -10,7 +10,7 @@ juce_add_binary_data(UGCDrivePresets HEADER_NAME OjdPresets.h NAMESPACE OjdPrese
         "presets/OJD LP - Drive 5 Tone 5.ugcp"
         "presets/OJD HP - Drive 5 Tone 5.ugcp")
 juce_add_plugin(UltraGigChain
-    COMPANY_NAME "Ultra Gig Chain" BUNDLE_ID "audio.ultragigchain.fx"
+    COMPANY_NAME "WhiteSnake Studios" BUNDLE_ID "audio.ultragigchain.fx"
     PLUGIN_MANUFACTURER_CODE Ugch PLUGIN_CODE Ugc1
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/assets/UltraGigChainIcon.png"
     PRODUCT_NAME "Ultra Gig Chain"

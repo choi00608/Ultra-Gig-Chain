@@ -1,5 +1,10 @@
 # Ultra Gig Chain 변경 이력
 
+## 1.0.2
+
+- AU와 VST3의 제조사 표시명을 **WhiteSnake Studios**로 통일했습니다. Logic Pro에서 **Audio FX → Audio Units → WhiteSnake Studios → Ultra Gig Chain**을 선택하세요.
+- 제품명과 기존 AU 코드, VST3 클래스 ID, 번들 ID를 유지했습니다. 음향 처리와 자동화 파라미터, 프리셋 형식은 1.0.1과 같습니다.
+
 ## 1.0.1
 
 - 장비를 추가해도 기존 페달의 크기가 유지됩니다. 체인이 화면 너비를 넘으면 가로로 스크롤할 수 있습니다.

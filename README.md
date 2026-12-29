@@ -2,7 +2,7 @@
 
 기타를 오디오 인터페이스에 연결하고 페달부터 마이크 프리앰프까지 한 화면에서 조절하는 macOS용 기타 이펙트 체인입니다. 31개 Rig 중 하나를 골라 바로 연주하거나, 드라이브의 클리핑 곡선부터 캐비넷 앞 마이크의 각도까지 직접 다듬을 수 있습니다.
 
-**1.0.1** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
+**1.0.2** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
 
 [설치와 업데이트](docs/installation.md) · [사용 설명서](docs/user-guide.md) · [FX별 세부 설정](docs/controls.md) · [소스 빌드](docs/development.md) · [변경 이력](CHANGELOG.md)
 
@@ -10,7 +10,7 @@
 
 ## 설치
 
-Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없이 연습할 때는 **Standalone**을 사용하세요.
+Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없이 연습할 때는 **Standalone**을 사용하세요. 1.0.2부터 AU·VST3의 제조사 표시명은 **WhiteSnake Studios**입니다. 기존 프로젝트의 플러그인 식별자는 유지됩니다.
 
 작업을 저장하고 DAW와 앱을 종료하세요. **터미널과 패키지 중 한 가지 방식**을 유지하면 같은 플러그인이 두 곳에 설치되는 일을 피할 수 있습니다.
 
@@ -30,8 +30,8 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 ### 패키지 또는 ZIP으로 설치
 
-- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.1/UltraGigChain-1.0.1-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
-- **직접 복사**하려면 [UltraGigChain-1.0.1-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.1/UltraGigChain-1.0.1-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
+- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.2-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.2/UltraGigChain-1.0.2-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
+- **직접 복사**하려면 [UltraGigChain-1.0.2-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.2/UltraGigChain-1.0.2-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
 
 번들은 ad-hoc 서명 상태이며 패키지는 미서명입니다. Developer ID 서명과 Apple 공증이 없어 macOS가 실행을 차단할 수 있습니다. 설치 후에는 DAW를 다시 여세요.
 
