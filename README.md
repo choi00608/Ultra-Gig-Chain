@@ -1,5 +1,7 @@
 # Ultra Gig Chain
 
+**한국어** · [English](README.en.md)
+
 기타를 오디오 인터페이스에 연결하고 페달부터 마이크 프리앰프까지 한 화면에서 조절하는 macOS용 기타 이펙트 체인입니다. 31개 Rig 중 하나를 골라 바로 연주하거나, 드라이브의 클리핑 곡선부터 캐비넷 앞 마이크의 각도까지 직접 다듬을 수 있습니다.
 
 **1.0.3** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone

@@ -33,6 +33,7 @@ CMakeUserPresets.json
 # Keep development journals, DI tooling and machine-specific helpers local.
 /*.md
 !/README.md
+!/README.en.md
 !/CHANGELOG.md
 !/THIRD_PARTY_NOTICES.md
 /scripts/*
