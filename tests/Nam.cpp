@@ -114,9 +114,28 @@ void namChecks(const juce::File &root)
     waitFor("LSTM");
     expect(render(p) > .001f, "live LSTM");
     expect(p.saveModule(s, pedal.getFile()).wasOk(), "save pedal");
+    // The asset thread publishes the empty bank and replenishes the reset
+    // reserve asynchronously. Keep rendering while waiting for audible changes.
+    auto waitForAudio = [&](bool wet, const char *message) {
+        const auto start = juce::Time::getMillisecondCounterHiRes();
+        auto matches = [&] {
+            const auto difference = render(p);
+            return wet ? difference > .001f : difference < 1.e-5f;
+        };
+        do
+        {
+            if (matches() && matches())
+            {
+                std::cout << message << " after " << juce::Time::getMillisecondCounterHiRes() - start
+                          << " ms" << std::endl;
+                return;
+            }
+            juce::Thread::sleep(10);
+        } while (juce::Time::getMillisecondCounterHiRes() - start < 2000.);
+        expect(false, message);
+    };
     p.clearNAM(s);
-    juce::Thread::sleep(80);
-    expect(render(p) < 1.e-5f, "clear to dry");
+    waitForAudio(false, "clear to dry");
     expect(p.loadModule(s, pedal.getFile()).wasOk(), "load pedal");
     waitFor("LSTM");
     expect(render(p) > .001f, "restored pedal");
@@ -132,8 +151,7 @@ void namChecks(const juce::File &root)
         p.processBlockBypassed(bypass, midi);
         render(p, 8);
     }
-    juce::Thread::sleep(150);
-    expect(render(p) > .001f, "host bypass repeatedly resumes the model");
+    waitForAudio(true, "host bypass repeatedly resumes the model");
     expect(wave.copyFileTo(file) && p.loadNAM(s, file).isEmpty(), "temporary model");
     expect(file.deleteFile(), "remove test source");
     expect(p.savePreset(rig.getFile()).wasOk(), "save embedded rig");
