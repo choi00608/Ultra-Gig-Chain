@@ -3,6 +3,24 @@ namespace ugc
 {
 void IRBank::renderKernel(juce::AudioBuffer<float> &buffer, const float *p)
 {
+    if (kind == Kind::nam)
+    {
+        if (model && !stale)
+        {
+            played = true;
+            // Keep a dry copy so a numerical failure never reaches later slots.
+            const int frames = buffer.getNumSamples();
+            for (int c = 0; c < 2; ++c)
+                work.copyFrom(c, 0, buffer, c, 0, frames);
+            if (!model->process(buffer.getWritePointer(0), buffer.getWritePointer(1), frames))
+            {
+                stale = true;
+                for (int c = 0; c < 2; ++c)
+                    buffer.copyFrom(c, 0, work, c, 0, frames);
+            }
+        }
+        return;
+    }
     if (!hasA && !hasB)
         return;
     const int n = buffer.getNumSamples();

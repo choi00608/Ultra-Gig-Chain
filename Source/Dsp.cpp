@@ -421,7 +421,9 @@ void SlotDSP::processCore(juce::AudioBuffer<float> &b, const juce::AudioBuffer<f
 {
     int n = b.getNumSamples();
     bool nl = nonlinear(k);
-    int delay = nl ? latency() : 0;
+    if (ir && ir->kind != k)
+        ir = nullptr;
+    int delay = nl ? latency() : k == Kind::nam && ir ? ir->latency() : 0;
     inGain.setTargetValue(dbgain(input));
     outGain.setTargetValue(dbgain(output) * (polarity ? -1 : 1));
     bool trails = (k == Kind::reverbPlus && p[plus::trails] > .5f) ||
@@ -747,6 +749,11 @@ void SlotDSP::processCore(juce::AudioBuffer<float> &b, const juce::AudioBuffer<f
         }
         else if (k == Kind::compressor || k == Kind::gate)
             processDynamics(b, raw, k, p);
+        else if (k == Kind::nam)
+        {
+            if (ir)
+                ir->render(b, p);
+        }
         else if (k == Kind::ir)
         {
             if (ir)

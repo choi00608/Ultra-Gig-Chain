@@ -200,8 +200,10 @@ enum class Kind
     reverb,
     gate,
     reverbPlus,
+    nam,
     count
 };
+inline bool usesAsset(Kind k) { return k == Kind::ir || k == Kind::nam; }
 inline bool hasSplitLevels(Kind k) { return k == Kind::delay || k == Kind::reverb || k == Kind::reverbPlus; }
 inline int levelIndex(Kind k)
 {

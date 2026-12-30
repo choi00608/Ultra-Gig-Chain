@@ -1,5 +1,12 @@
 # Ultra Gig Chain 변경 이력
 
+## 1.0.3
+
+- **ADD FX → NAM → LOAD NAM**에서 기타 앰프나 페달의 `.nam` 캡처를 불러옵니다. Amp FX와 독립적으로 배치·복제·바이패스할 수 있습니다.
+- INPUT, MIX, OUTPUT과 한국어·영어 HELP를 추가했습니다. 좌우 채널은 독립적으로 처리하며 모델과 프로젝트의 샘플레이트가 다르면 자동 변환합니다.
+- 모델을 페달 프리셋, Rig와 DAW 세션에 함께 저장합니다. 기존 플러그인 식별자와 자동화 ID는 유지했습니다. NAM을 포함한 세션과 프리셋은 1.0.3 이상에서 여세요.
+- 모델은 별도로 준비하세요. [지원 구조와 파일 제한](docs/user-guide.md#nam-모델)을 확인할 수 있습니다.
+
 ## 1.0.2
 
 - AU와 VST3의 제조사 표시명을 **WhiteSnake Studios**로 통일했습니다. Logic Pro에서 **Audio FX → Audio Units → WhiteSnake Studios → Ultra Gig Chain**을 선택하세요.

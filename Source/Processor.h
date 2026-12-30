@@ -77,6 +77,9 @@ class UGCProcessor final : public juce::AudioProcessor, private juce::Thread, pr
     int factoryOrigin() const noexcept { return rigOrigin.load(); }
     int duplicate(int);
     void setValue(const juce::String &, float);
+    juce::String loadNAM(int slot, const juce::File &);
+    juce::String namDetails(int slot) const;
+    void clearNAM(int slot);
     juce::String loadIR(int, int, const juce::File &);
     juce::String irName(int, int) const;
     juce::String irDetails(int, int) const;
@@ -132,6 +135,8 @@ class UGCProcessor final : public juce::AudioProcessor, private juce::Thread, pr
         std::atomic<ugc::delay::Levels> heldLevels{ugc::delay::Levels{0, 0}};
         float readParameters(ugc::Kind, float *destination) const;
         std::array<float, 2> lastMix{};
+        std::atomic<ugc::IRBank *> spare{nullptr};
+        std::atomic<int> modelLatency{0};
         std::array<ugc::IRBank *, 2> active{};
         std::array<std::atomic<ugc::IRBank *>, 2> pending{};
     };
@@ -142,12 +147,13 @@ class UGCProcessor final : public juce::AudioProcessor, private juce::Thread, pr
     juce::AudioBuffer<float> scratch{2, ugc::chunkSize}, detector{2, ugc::chunkSize};
     juce::AudioBuffer<float> alternate{2, ugc::chunkSize};
     juce::AudioBuffer<float> alignedDetector{2, ugc::chunkSize};
-    float detectorHistory[2][1024]{};
+    static constexpr int detectorHistorySize = 2048;
+    float detectorHistory[2][detectorHistorySize]{};
     int detectorWrite = 0, pathLatency = 0;
     juce::SmoothedValue<float> inputGain, outputGain, graphGain;
     // Always retain raw input history so host bypass has the same declared latency.
-    // Six samples per nonlinear slot at maximum quality, plus room for the write head.
-    static constexpr int bypassHistorySize = ugc::slots * 8 + 1;
+    // The capture rate converter can contribute up to 56 samples per slot.
+    static constexpr int bypassHistorySize = ugc::slots * 64 + 1;
     float bypassHistory[2][bypassHistorySize]{};
     int bypassWrite = 0;
     bool hostBypassed = false;
@@ -211,11 +217,13 @@ class UGCProcessor final : public juce::AudioProcessor, private juce::Thread, pr
     {
         juce::MemoryBlock bytes;
         juce::String filename;
+        std::shared_ptr<const ugc::NamFile> model;
     };
     static juce::Result decodeAssets(const juce::ValueTree &, std::array<Asset, 2> &, size_t &total);
     mutable juce::CriticalSection metadata;
     std::array<std::array<Asset, 2>, ugc::slots> assets;
     std::array<int, ugc::slots> revision{};
+    std::array<juce::String, ugc::slots> modelStatus;
     std::array<juce::String, ugc::slots> signatures;
     std::array<std::array<std::atomic<float>, 2>, ugc::slots> irEffective{};
     std::array<std::atomic<bool>, ugc::slots> irEfficient{};
@@ -234,5 +242,6 @@ class UGCProcessor final : public juce::AudioProcessor, private juce::Thread, pr
     void cleanup();
     void analysePitch(const float *, int, double);
     void buildIRs();
+    void buildNAM(int slot);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(UGCProcessor)
 };

@@ -1044,6 +1044,11 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
                 status=value("mode")==3?"TAPS":value("sync")>.5f?"SYNC":juce::String((int)std::round(value("time")))+" ms";
             if(k==Kind::preamp)
                 status=juce::String((int)juce::Decibels::gainToDecibels(owner.p.moduleRms[slot].load(),-90.f));
+            if(k==Kind::nam)
+            {
+                auto file = owner.p.irName(slot, 0);
+                status = file.isEmpty() ? "NO MODEL" : file.upToLastOccurrenceOf(".", false, false).substring(0, 14);
+            }
             if(k==Kind::ir)
                 status=(owner.p.irName(slot,0).isNotEmpty()?"A  WAV":"A  -")+
                        juce::String(owner.p.irName(slot,1).isNotEmpty()?"    B  WAV":"    B  -");
@@ -1455,6 +1460,25 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         {
             if(!o.p.present(o.selected)) return;
             auto k=o.p.kind(o.selected);
+            if(k==Kind::nam)
+            {
+                auto r = juce::Rectangle<int>(42, getHeight()/2 - 80, 246, 111);
+                g.setColour(juce::Colour(0xff10161e));
+                g.fillRoundedRectangle(r.toFloat(), 7);
+                r.reduce(12, 8);
+                g.setColour(ui::accent(k));
+                g.setFont(juce::FontOptions(12, juce::Font::bold));
+                g.drawText("NEURAL AMP MODELER", r.removeFromTop(22), juce::Justification::centredLeft);
+                const auto file = o.p.irName(o.selected, 0);
+                g.setColour(juce::Colour(0xfff3f2ec));
+                g.setFont(juce::FontOptions(16, juce::Font::bold));
+                g.drawFittedText(file.isEmpty() ? "Choose a .nam file" : file, r.removeFromTop(48),
+                                 juce::Justification::centredLeft, 2);
+                g.setColour(ui::accent(k));
+                g.setFont(juce::FontOptions(13));
+                g.drawFittedText(o.p.namDetails(o.selected), r, juce::Justification::centredLeft, 1);
+                return;
+            }
             if(k==Kind::ir)
             {
                 auto r=juce::Rectangle<int>(42,getHeight()/2-80,246,111);
@@ -1647,8 +1671,13 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         };
         moduleMenu.setTooltip("Preset menu / save, load and reset. The name indicates the starting preset or linked profile.");
         moduleMenu.onClick = [this] { presets(); };
-        loadA.onClick = [this] { chooseIR(0); };
-        loadB.onClick = [this] { chooseIR(1); };
+        loadA.onClick = [this] { chooseAsset(0); };
+        loadB.onClick = [this] {
+            if (p.kind(selected) == Kind::nam)
+                p.clearNAM(selected);
+            else
+                chooseAsset(1);
+        };
         rebuild();
         timerCallback();
         startTimerHz(20);
@@ -1934,9 +1963,12 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         int w=bounds.getWidth(), h=bounds.getHeight();
         auto k=p.kind(selected);
         bool ir=present && tab==0 && k==Kind::ir;
-        loadA.setVisible(ir);
-        loadB.setVisible(ir);
-        if(ir)
+        const bool nam = present && tab == 0 && k == Kind::nam;
+        loadA.setButtonText(nam ? "LOAD NAM" : "LOAD MIC A IR");
+        loadB.setButtonText(nam ? "CLEAR" : "LOAD MIC B IR");
+        loadA.setVisible(ir || nam);
+        loadB.setVisible(ir || nam);
+        if(ir || nam)
         {
             loadA.setBounds(edge+42,bounds.getCentreY()+47,118,28);
             loadB.setBounds(edge+170,bounds.getCentreY()+47,118,28);
@@ -1951,6 +1983,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         };
         if(k==Kind::eq) cells(36,36,showingFive?34:138,30,showingFive?5:6,1);
         else if(k==Kind::compressor || k==Kind::gate) cells(32,k==Kind::gate?330:300,28,22,4,2);
+        else if(k==Kind::nam) cells(313,29,32,32,3,1);
         else if(k==Kind::cabinet || k==Kind::ir) cells(k==Kind::ir?324:(int)(w*.46f),29,24,20,3,2);
         else if(!primary.empty())
             cells(45,45,28,h/2,(int)primary.size(),1);
@@ -2049,7 +2082,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
     juce::String slotName(int s) const
     {
         auto k=p.kind(s);
-        const char *labels[]={"Empty","EQ","Comp","Drive","Amp","Cab","Preamp","IR / WAV","Delay","Phase","Reverb","Gate","Reverb+"};
+        const char *labels[]={"Empty","EQ","Comp","Drive","Amp","Cab","Preamp","IR / WAV","Delay","Phase","Reverb","Gate","Reverb+","NAM"};
+        static_assert(std::size(labels) == (size_t)Kind::count);
         int n=0,index=0;
         for(int i=0;i<slots;++i)
             if(p.present(i) && p.kind(i)==k)
@@ -2185,6 +2219,9 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             break;
         case Kind::cabinet:
             primaryKeys = {"speakers", "mic_enabled", "mic_count", "hp", "lp", "@output"};
+            break;
+        case Kind::nam:
+            primaryKeys = {"@input", "@mix", "@output"};
             break;
         case Kind::ir:
             primaryKeys = {"balance", "a_gain", "b_gain", "hp", "lp", "@mix"};
@@ -2630,8 +2667,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         }
         else
             section("Input / output", {"@input", "@output", "@mix", "@polarity"});
-        prevVoice.setEnabled(k!=Kind::ir);
-        nextVoice.setEnabled(k!=Kind::ir);
+        prevVoice.setEnabled(!usesAsset(k));
+        nextVoice.setEnabled(!usesAsset(k));
         refreshVoice();
         showTab(tab);
         revealSelection();
@@ -2751,7 +2788,7 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             for (int i = 0; i < (int)std::size(plus::presets); ++i)
                 m.addItem(10 + i, plus::presets[i]);
         }
-        else
+        else if (p.kind(selected) != Kind::nam)
         {
             m.addItem(10, "Starting point / Gentle", p.kind(selected) != Kind::ir);
             m.addItem(11, "Starting point / Balanced", p.kind(selected) != Kind::ir);
@@ -3001,25 +3038,29 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
         presetNotice = (task->saving ? "Saved   /   " : "Opened   /   ") + task->file.getFileName();
         noticeUntil = juce::Time::getMillisecondCounterHiRes() + 5000;
     }
-    void chooseIR(int w)
+    void chooseAsset(int w)
     {
         int s = selected;
         auto generation = p.rigGeneration();
-        chooser = std::make_unique<juce::FileChooser>("Load microphone / cabinet IR", juce::File{}, "*.wav");
+        const auto kind = p.kind(s);
+        const bool nam = kind == Kind::nam;
+        chooser = std::make_unique<juce::FileChooser>(nam ? "Load Neural Amp Modeler capture" : "Load microphone / cabinet IR",
+                                                      juce::File{}, nam ? "*.nam" : "*.wav");
         juce::Component::SafePointer<Impl> safe(this);
         chooser->launchAsync(juce::FileBrowserComponent::openMode |
                                  juce::FileBrowserComponent::canSelectFiles,
-                             [safe, s, w, generation](const juce::FileChooser &fc)
+                             [safe, s, w, generation, kind, nam](const juce::FileChooser &fc)
                              {
                                  if (!safe || fc.getResult() == juce::File{})
                                      return;
                                  safe->noticeUntil = 0;
-                                 auto error = safe->matchesTarget(Kind::ir, s, generation)
-                                                  ? safe->p.loadIR(s, w, fc.getResult())
-                                                  : juce::String("The rig changed. Select the IR pedal again.");
+                                 auto error = !safe->matchesTarget(kind, s, generation)
+                                                  ? juce::String("The rig changed. Select the pedal again.")
+                                                  : nam ? safe->p.loadNAM(s, fc.getResult())
+                                                        : safe->p.loadIR(s, w, fc.getResult());
                                  if (error.isNotEmpty())
                                      safe->showDetail(std::make_unique<PresetProblem>(
-                                         w == 0 ? "Could not open IR A" : "Could not open IR B", fc.getResult(), error));
+                                         nam ? "Could not open NAM" : w == 0 ? "Could not open IR A" : "Could not open IR B", fc.getResult(), error));
                              });
     }
     void timerCallback() override
@@ -3112,6 +3153,8 @@ struct UGCEditor::Impl : juce::Component, juce::DragAndDropContainer, private ju
             juce::dontSendNotification);
         panel.repaint();
         juce::String text;
+        if (p.kind(selected) == Kind::nam)
+            text = p.namDetails(selected);
         if (p.kind(selected) == Kind::ir)
             text =
                 "Mic A: " + p.irName(selected, 0) + " / Mic B: " + p.irName(selected, 1) + "  " + p.status();

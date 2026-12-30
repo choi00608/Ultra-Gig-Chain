@@ -2,7 +2,7 @@
 
 기타를 오디오 인터페이스에 연결하고 페달부터 마이크 프리앰프까지 한 화면에서 조절하는 macOS용 기타 이펙트 체인입니다. 31개 Rig 중 하나를 골라 바로 연주하거나, 드라이브의 클리핑 곡선부터 캐비넷 앞 마이크의 각도까지 직접 다듬을 수 있습니다.
 
-**1.0.2** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
+**1.0.3** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
 
 [설치와 업데이트](docs/installation.md) · [사용 설명서](docs/user-guide.md) · [FX별 세부 설정](docs/controls.md) · [소스 빌드](docs/development.md) · [변경 이력](CHANGELOG.md)
 
@@ -30,8 +30,8 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 ### 패키지 또는 ZIP으로 설치
 
-- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.2-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.2/UltraGigChain-1.0.2-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
-- **직접 복사**하려면 [UltraGigChain-1.0.2-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.2/UltraGigChain-1.0.2-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
+- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.3/UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
+- **직접 복사**하려면 [UltraGigChain-1.0.3-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.3/UltraGigChain-1.0.3-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
 
 번들은 ad-hoc 서명 상태이며 패키지는 미서명입니다. Developer ID 서명과 Apple 공증이 없어 macOS가 실행을 차단할 수 있습니다. 설치 후에는 DAW를 다시 여세요.
 
@@ -56,15 +56,22 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 ![Rig 이름과 장비 이름으로 검색할 수 있는 프리셋 브라우저](docs/images/rig-browser.png)
 
-## 12가지 FX
+## 13가지 FX
 
 | 역할 | 장비 | 주요 조절 항목 |
 |---|---|---|
 | 입력과 보정 | Gate / Expander · Compressor · EQ | 노이즈 학습, 피킹과 서스테인 보호, 병렬 압축, 5밴드 그래픽 EQ |
 | 게인과 배음 | Drive · Amp FX | 다단 웨이브셰이핑, 9점 커스텀 곡선, 헤드룸, 짝수·홀수 배음, 게인 연동 EQ |
+| 캡처 모델 | NAM | .nam 파일 불러오기·해제, 입력 레벨, 원음 혼합, 출력 레벨 |
 | 스피커와 수음 | Cabinet · Mic Preamp · IR / WAV | 1×12·2×12, 마이크 두 대의 위치와 각도, 프리앰프 포화, 두 IR의 혼합 |
 | 모듈레이션과 반복 | Phase Shifter · Delay | Chorus·Phaser·Flanger, Digital·Analog·Tape, 스테레오·핑퐁·4탭 |
 | 공간계 | Reverb · Reverb+ | Room·Chamber·Hall·Ambient·Plate·Spring, Cloud·Shimmer·Reverse |
+
+### NAM 모델 사용하기
+
+**ADD FX → NAM → LOAD NAM**에서 `.nam` 파일을 엽니다. 기존 Amp FX와 독립적으로 이동·복제·바이패스할 수 있습니다. 앰프 헤드만 캡처한 모델은 Cabinet 또는 IR 앞에 두세요. 캐비넷과 마이크까지 포함한 모델은 Amp FX와 Cabinet을 끈 상태에서 시작하면 이중 처리를 피할 수 있습니다.
+
+표준 모노 WaveNet·LSTM·Linear 모델을 지원합니다. 모델마다 지원되는 구조와 [파일 제한](docs/user-guide.md#nam-모델)이 있습니다. 모델 파일은 별도로 준비하세요.
 
 ### 마이크를 옮겨서 톤 바꾸기
 
@@ -76,13 +83,13 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 Drive와 Amp의 장비 프리셋은 게인을 돌리면 음색에 따라 클린 신호 비율, EQ, 증폭 단계 등이 함께 움직입니다. **Applied**에서 실제 적용값을 보며 기준값을 직접 편집할 수 있습니다. 장비명은 음색을 설계할 때 참고한 대상을 뜻합니다. 신호 처리는 웨이브셰이핑과 필터를 기반으로 합니다.
 
-- `.ugc`는 전체 체인과 장비별 설정, 불러온 IR을 저장합니다.
+- `.ugc`는 전체 체인과 장비별 설정, 불러온 IR과 NAM 모델을 저장합니다.
 - `.ugcp`는 선택한 장비 하나의 설정을 같은 종류의 다른 슬롯에서 재사용합니다.
-- WAV 파일은 컨볼루션에 사용할 임펄스 응답으로 읽습니다. 사용자 IR을 포함한 프리셋을 공유할 때는 해당 파일의 배포 조건을 확인하세요.
+- WAV 파일은 컨볼루션에 사용할 임펄스 응답으로 읽습니다. 사용자 IR 또는 NAM 모델을 포함한 프리셋을 공유할 때는 해당 파일의 배포 조건을 확인하세요.
 
 ## 개발과 검증
 
-JUCE 9.0.5, C++17, CMake를 사용합니다. 세 형식은 같은 DSP와 편집기를 공유합니다. [빌드 절차와 검사 범위](docs/development.md)에서 지원 환경, 자동 검사, 31개 Rig의 DI 측정 방법과 한계를 확인할 수 있습니다.
+JUCE 9.0.5, C++17, CMake를 사용합니다. NAM 런타임과 연결 코드는 별도 C++20 라이브러리로 빌드합니다. 세 형식은 같은 DSP와 편집기를 공유합니다. [빌드 절차와 검사 범위](docs/development.md)에서 지원 환경, 자동 검사, 31개 Rig의 DI 측정 방법과 한계를 확인할 수 있습니다.
 
 ## 라이선스
 

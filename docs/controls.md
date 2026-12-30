@@ -4,7 +4,7 @@
 
 페달보드에서 장비를 선택하면 **Basic**에 자주 쓰는 노브가 나타납니다. 상세 설정은 패널 하단의 버튼으로 열거나 **Advanced**와 **Expert**에서 이름으로 검색하세요.
 
-[게이트](#gate) · [컴프레서](#compressor) · [EQ](#eq) · [드라이브](#drive) · [앰프](#amp) · [캐비넷](#cabinet) · [프리앰프](#preamp) · [IR](#ir) · [모듈레이션](#modulation) · [딜레이](#delay) · [리버브](#reverb) · [Reverb+](#plus)
+[게이트](#gate) · [컴프레서](#compressor) · [EQ](#eq) · [드라이브](#drive) · [앰프](#amp) · [NAM](#nam) · [캐비넷](#cabinet) · [프리앰프](#preamp) · [IR](#ir) · [모듈레이션](#modulation) · [딜레이](#delay) · [리버브](#reverb) · [Reverb+](#plus)
 
 <a id="gate"></a>
 ## Gate / Expander
@@ -119,6 +119,22 @@ Drive의 **PRESET** 메뉴에서 **Schrammel OJD / LP**와 **Schrammel OJD / HP*
 **AMP PRESETS**에서 장비를 선택하면 전면 **Gain**이 0~10 범위로 동작합니다. 5는 해당 프리셋 또는 직접 편집한 기준 음색입니다. 게인을 움직이면 앰프에 따라 프리앰프 게인단, Bright, 저역 정리, Master, Sag가 함께 변합니다. Stage와 Master 상세 창에서 기준값을 직접 수정할 수 있고 **Applied**에서 연동된 값을 확인할 수 있습니다. **Amp Gain → Manual**은 첫 단의 dB 게인으로 돌아갑니다. 게인 연동 정보가 없는 구형 프로젝트는 Manual로 열립니다.
 
 ![Amp의 게인과 배음 조절](images/amp.png)
+
+<a id="nam"></a>
+
+## NAM
+
+**ADD FX → NAM**으로 독립 페달을 추가합니다. 앰프 헤드 캡처는 Cabinet이나 IR 앞에 두고, 캐비넷까지 포함된 캡처는 기존 Amp FX와 Cabinet을 끈 상태에서 시작하세요.
+
+- **LOAD NAM**으로 로컬 `.nam` 모델을 불러옵니다. **CLEAR**는 이 슬롯에서만 모델을 해제합니다.
+- **INPUT**은 모델에 들어가는 신호의 크기를 조절합니다. 입력이 커질 때의 포화 정도와 피킹 반응은 캡처에 따라 다릅니다.
+- **MIX**는 원음과 처리음의 비율입니다. 1.00에서 모델의 처리음만 들립니다.
+- **OUTPUT**은 믹스 후 다음 장비에 보내는 레벨입니다. 모델을 교체할 때는 출력 레벨을 먼저 낮추세요.
+- 파일 이름 아래에 모델 구조와 샘플레이트가 표시됩니다. **assumed**는 파일에 샘플레이트가 없어 48 kHz로 처리한다는 뜻입니다. **SRC**는 프로젝트와 모델의 샘플레이트가 달라 자동으로 변환하는 상태입니다.
+
+모델은 별도로 준비하세요. [지원 형식과 저장 제한](user-guide.md#nam-모델)을 확인하세요.
+
+![NAM에 LSTM 모델을 불러온 상태와 입력·믹스·출력 조절부](images/nam.png)
 
 <a id="cabinet"></a>
 ## Cabinet

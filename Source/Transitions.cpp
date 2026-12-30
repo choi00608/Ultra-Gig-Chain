@@ -42,12 +42,12 @@ void UGCProcessor::serviceIRs()
             auto &rt = runtimes[s];
             auto *bank = rt.active[lane];
             const bool oldUsed =
-                lane == rt.lane && (appliedGraph.mask & (1u << s)) && appliedGraph.kinds[s] == Kind::ir;
+                lane == rt.lane && (appliedGraph.mask & (1u << s)) && usesAsset(appliedGraph.kinds[s]);
             const bool newUsed = graphFade.active && lane != rt.lane && (graphFade.forkMask & (1u << s)) &&
-                                 (graphFade.target.mask & (1u << s)) && graphFade.target.kinds[s] == Kind::ir;
+                                 (graphFade.target.mask & (1u << s)) && usesAsset(graphFade.target.kinds[s]);
             const bool audible = (oldUsed || newUsed) && rt.rendered[lane] &&
                                  rt.common[2]->load() > .00001f &&
-                                 (rt.common[3]->load() > .5f || rt.params[(int)Kind::ir][19]->load() > .5f);
+                                 (rt.common[3]->load() > .5f || (bank && bank->kind == Kind::ir && rt.params[(int)Kind::ir][19]->load() > .5f));
             if (bank && !audible)
                 bank->fadeRemaining = 0;
             if (bank && bank->fadeRemaining == 0 && bank->previous && retireIR(bank->previous))
@@ -56,9 +56,17 @@ void UGCProcessor::serviceIRs()
                 continue;
             if (garbageFifo.getFreeSpace() < 1)
                 continue;
+            if (bank && bank->kind == Kind::nam && !oldUsed && !newUsed && kind(s) != Kind::nam)
+            {
+                retireIR(bank);
+                rt.active[lane] = bank = nullptr;
+                if (lane == rt.lane)
+                    rt.modelLatency = 0;
+                continue;
+            }
             if (auto *next = rt.pending[lane].exchange(nullptr))
             {
-                if (audible)
+                if (audible && (!bank || bank->kind == next->kind))
                 {
                     next->previous = bank;
                     next->fadeLength = next->fadeRemaining = std::max(1, (int)(sampleRate.load() * .02));
@@ -66,7 +74,9 @@ void UGCProcessor::serviceIRs()
                 else
                     retireIR(bank);
                 rt.active[lane] = next;
-                if (oldUsed)
+                if (lane == rt.lane && rt.modelLatency.exchange(next->latency()) != next->latency())
+                    renderedLatency = graphLatency(appliedGraph, appliedQuality.load());
+                if (oldUsed && next->kind == Kind::ir)
                     ++irKernelUpdates[s];
             }
         }
@@ -174,14 +184,26 @@ void UGCProcessor::renderSlot(int s, Kind kind, int lane, juce::AudioBuffer<floa
         for (int ch = 0; ch < 2; ++ch)
             for (int j = 0; j < n; ++j)
                 alignedDetector.setSample(
-                    ch, j, detectorHistory[ch][(detectorWrite - n + j - pathLatency + 2048) % 1024]);
+                    ch, j, detectorHistory[ch][(detectorWrite - n + j - pathLatency + detectorHistorySize) % detectorHistorySize]);
     }
+    // Reset() on a neural net may allocate and prewarm. Swap in a prepared
+    // reserve on resume instead, then let the asset worker refill it.
+    auto *&active = rt.active[lane];
+    if (kind == Kind::nam && active && active->stale && garbageFifo.getFreeSpace() > 0)
+        if (auto *fresh = rt.spare.exchange(nullptr))
+        {
+            if (fresh->modelRevision == active->modelRevision)
+                std::swap(active, fresh);
+            retireIR(fresh);
+        }
     dsp.setSmoothing(smoothingParam->load());
     dsp.process(buffer, chainDetector ? alignedDetector : buffer, kind, p, rt.common[0]->load(),
                 rt.common[1]->load(), mix, rt.common[3]->load() > .5f,
                 rt.common[4]->load() > .5f, bpm, rt.active[lane]);
     if (SlotDSP::nonlinear(kind))
         pathLatency += dsp.latency();
+    else if (kind == Kind::nam && active)
+        pathLatency += active->latency();
     rt.rendered[lane] = true;
     if (publish && kind == Kind::ir && rt.active[lane])
     {

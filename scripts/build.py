@@ -27,7 +27,7 @@ for folder,bundle,destination in products:
  if a.format and a.format != folder: continue
  source=base/folder/bundle
  executable=source/'Contents/MacOS/Ultra Gig Chain'
- inputs=list((ROOT/'Source').glob('*.cpp'))+list((ROOT/'Source').glob('*.h'))+list((ROOT/'presets').glob('OJD *.ugcp'))+[ROOT/'CMakeLists.txt',ROOT/'THIRD_PARTY_NOTICES.md']
+ inputs=list((ROOT/'cmake').glob('*.cmake'))+list((ROOT/'Source').glob('*.cpp'))+list((ROOT/'Source').glob('*.h'))+list((ROOT/'presets').glob('OJD *.ugcp'))+[ROOT/'CMakeLists.txt',ROOT/'THIRD_PARTY_NOTICES.md']
  if any(item.stat().st_mtime>executable.stat().st_mtime for item in inputs):
   raise RuntimeError('Source is newer than the bundle. Rebuild before verification/install.')
  for architecture in ('arm64','x86_64'):

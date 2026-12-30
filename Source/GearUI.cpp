@@ -22,6 +22,8 @@ juce::Colour accent(Kind k)
         return juce::Colour(0xffaa83b4);
     case Kind::eq:
         return juce::Colour(0xff748b9d);
+    case Kind::nam:
+        return juce::Colour(0xff89c9ff);
     case Kind::amp:
         return juce::Colour(0xffd1b17c);
     case Kind::preamp:
@@ -42,6 +44,8 @@ juce::String deviceName(Kind k)
         return "CAB / SPEAKERS + MICS";
     case Kind::preamp:
         return "CHANNEL / MIC PREAMP";
+    case Kind::nam:
+        return "NAM / NEURAL AMP MODELER";
     case Kind::ir:
         return "CAPTURE / CAB & MIC IR";
     case Kind::eq:
@@ -168,7 +172,7 @@ juce::Point<int> hardwareSize(Kind k)
     if (k == Kind::cabinet) return {172, 178};
     if (k == Kind::preamp) return {144, 178};
     if (k == Kind::eq) return {166, 178};
-    if (k == Kind::ir) return {160, 178};
+    if (k == Kind::ir || k == Kind::nam) return {160, 178};
     if (k == Kind::drive) return {134, 178};
     if (k == Kind::gate) return {116, 178};
     return {126, 178};
@@ -188,7 +192,7 @@ void hardware(juce::Graphics &g,R r,Kind k,bool selected,bool enabled,const juce
         k==Kind::delay ? C(0xff21618f) : k==Kind::preamp ? C(0xff3c485d) :
         k==Kind::chorus ? C(0xffc3752d) : k==Kind::reverb ? C(0xff295778) :
         k==Kind::reverbPlus ? C(0xff5c4078) : k==Kind::eq ? C(0xffa29f96) :
-        k==Kind::ir ? C(0xff506463) : C(0xff302f30);
+        k==Kind::nam ? C(0xff304b65) : k==Kind::ir ? C(0xff506463) : C(0xff302f30);
     g.setColour(C(0x99000000));
     g.fillRoundedRectangle(box.translated(0,5).expanded(2),10);
     if (selected)
@@ -282,6 +286,14 @@ void hardware(juce::Graphics &g,R r,Kind k,bool selected,bool enabled,const juce
                 g.setColour(cream);g.drawLine(cx-10,y,cx+10,y,2);
             }
             label(count==5?"FIVE  /  EQ":"SIX  /  EQ",118,15);
+        }
+        else if(k==Kind::nam)
+        {
+            gradient(g,{12,13,w-24,35},C(0xff08111a),C(0xff102232),4);
+            label(display,30,13,accent(k));
+            for(int i=-1;i<=1;++i) knob(g,x+i*43,70,13);
+            label("IN             MIX           OUT",92,10);
+            label("NAM",114,24);
         }
         else if(k==Kind::ir || k==Kind::delay)
         {

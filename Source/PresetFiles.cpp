@@ -75,7 +75,7 @@ struct Frame
                 case 4: case 6: if (n != 9) return false; break;
                 case 5:
                     if (n < 2 || pos[n - 1] != 0 || std::memchr(pos + 1, 0, n - 2) ||
-                        (n > 4096 && key != "wav0" && key != "wav1") ||
+                        (n > 4096 && key != "wav0" && key != "wav1" && key != "model") ||
                         !juce::CharPointer_UTF8::isValidString(reinterpret_cast<const char *>(pos + 1), n - 2))
                         return false;
                     break;
@@ -132,7 +132,7 @@ Result validateModule(UGCProcessor &p, int slot, Kind k, const ValueTree &tree)
         else if (common && (sp.version == 1 || k == Kind::reverbPlus))
             return Result::fail("Incomplete pedal settings. Missing " + sp.name + ".");
     }
-    return hasControl ? Result::ok() : Result::fail("No pedal controls found. Choose an intact preset.");
+    return (hasControl || (k == Kind::nam && common == 5)) ? Result::ok() : Result::fail("No pedal controls found. Choose an intact preset.");
 }
 Result validateRig(UGCProcessor &p, ValueTree &tree)
 {
@@ -187,12 +187,17 @@ Result validateRig(UGCProcessor &p, ValueTree &tree)
 
 Result UGCProcessor::decodeAssets(const ValueTree &node, std::array<Asset, 2> &decoded, size_t &total)
 {
-    for (int w = 0; w < 2; ++w)
+    const bool nam = (int)node["kind"] == (int)Kind::nam;
+    if (nam && (node.hasProperty("wav0") || node.hasProperty("wav1") || node.hasProperty("file1")))
+        return Result::fail("Unexpected WAV in a NAM slot.");
+    if (!nam && node.hasProperty("model"))
+        return Result::fail("Unexpected NAM data in another effect.");
+    for (int w = 0; w < (nam ? 1 : 2); ++w)
     {
-        const auto label = String(w == 0 ? "IR A" : "IR B");
-        const auto bad = Result::fail(label + " contains damaged WAV data. Choose another copy.");
-        const auto tooLarge = Result::fail(label + " exceeds 32 MiB. Use a smaller WAV.");
-        const auto key = "wav" + String(w), fileKey = "file" + String(w);
+        const auto label = nam ? String("NAM") : String(w == 0 ? "IR A" : "IR B");
+        const auto bad = nam ? Result::fail("Damaged NAM data.") : Result::fail(label + " contains damaged WAV data. Choose another copy.");
+        const auto tooLarge = nam ? Result::fail("NAM exceeds 8 MiB.") : Result::fail(label + " exceeds 32 MiB. Use a smaller WAV.");
+        const auto key = nam ? String("model") : "wav" + String(w), fileKey = "file" + String(w);
         if ((node.hasProperty(key) && !node[key].isString()) ||
             (node.hasProperty(fileKey) && !node[fileKey].isString()))
             return bad;
@@ -202,10 +207,10 @@ Result UGCProcessor::decodeAssets(const ValueTree &node, std::array<Asset, 2> &d
         if (encoded.isEmpty() || encoded == "0.")
         {
             if (a.filename.isNotEmpty())
-                return Result::fail(label + " is missing its embedded WAV. Restore an intact preset.");
+                return Result::fail(label + " is missing its embedded file. Restore an intact preset.");
             continue;
         }
-        if (encoded.getNumBytesAsUTF8() > 48 * MiB)
+        if (encoded.getNumBytesAsUTF8() > (nam ? 12 : 48) * MiB)
             return tooLarge;
         const int dot = encoded.indexOfChar('.');
         if (dot < 1 || dot > 8)
@@ -214,10 +219,10 @@ Result UGCProcessor::decodeAssets(const ValueTree &node, std::array<Asset, 2> &d
         if (!length.containsOnly("0123456789"))
             return bad;
         const auto bytes = (size_t)length.getIntValue();
-        if (bytes > 32 * MiB)
+        if (bytes > (nam ? 8 : 32) * MiB)
             return tooLarge;
         if (total + bytes > 64 * MiB)
-            return Result::fail("Embedded WAVs exceed 64 MiB per rig. Clear unused IRs or use smaller files.");
+            return Result::fail("Embedded files exceed 64 MiB per rig. Clear unused IRs or models or use smaller files.");
         if (!bytes || a.filename.isEmpty() || encoded.getNumBytesAsUTF8() - dot - 1 != (bytes * 8 + 5) / 6)
             return bad;
         const auto *src = encoded.toRawUTF8() + dot + 1;
@@ -228,6 +233,14 @@ Result UGCProcessor::decodeAssets(const ValueTree &node, std::array<Asset, 2> &d
         if (!a.bytes.fromBase64Encoding(encoded) || a.bytes.getSize() != bytes)
             return bad;
         total += bytes;
+        if (nam)
+        {
+            std::string error;
+            a.model = NamFile::parse(a.bytes.getData(), bytes, error);
+            if (!a.model)
+                return Result::fail(juce::String(error));
+            continue;
+        }
         juce::WavAudioFormat format;
         std::unique_ptr<juce::AudioFormatReader> reader(
             format.createReaderFor(new juce::MemoryInputStream(a.bytes, false), true));
@@ -274,13 +287,14 @@ Result UGCProcessor::PresetData::capture(UGCProcessor &p, int slot)
 
 void UGCProcessor::PresetData::encode(juce::OutputStream &out)
 {
-    const auto addWavs = [&](ValueTree &node, int index)
+    const auto addAssets = [&](ValueTree &node, int index)
     {
-        for (int w = 0; w < 2; ++w)
+        const bool nam = (int)node["kind"] == (int)Kind::nam;
+        for (int w = 0; w < (nam ? 1 : 2); ++w)
         {
             const auto &a = files[index][w];
             node.setProperty("file" + String(w), a.filename, nullptr);
-            node.setProperty("wav" + String(w), a.bytes.toBase64Encoding(), nullptr);
+            node.setProperty(nam ? String("model") : "wav" + String(w), a.bytes.toBase64Encoding(), nullptr);
         }
     };
     if (rig())
@@ -294,7 +308,7 @@ void UGCProcessor::PresetData::encode(juce::OutputStream &out)
             node.setProperty("index", s, nullptr);
             node.setProperty("kind", kinds[s], nullptr);
             node.setProperty("visible", shown[s], nullptr);
-            addWavs(node, s);
+            addAssets(node, s);
             graph.appendChild(node, nullptr);
         }
         graph.setProperty("order", order.joinIntoString(","), nullptr);
@@ -304,7 +318,7 @@ void UGCProcessor::PresetData::encode(juce::OutputStream &out)
     }
     else
     {
-        addWavs(tree, 0);
+        addAssets(tree, 0);
         tree.writeToStream(out);
     }
 }
@@ -338,7 +352,7 @@ Result UGCProcessor::PresetData::decode(const void *data, size_t bytes)
             return Result::fail("This preset is for " + name(actual) + ". Select that pedal instead of " + name(expected) + ".");
         if (auto r = decodeAssets(tree, files[0], total); !r)
             return r;
-        if (expected != Kind::ir && total)
+        if (!usesAsset(expected) && total)
             return Result::fail("Unexpected WAV data in a " + name(expected) + " preset.");
         ready = true;
         return Result::ok();
@@ -379,7 +393,7 @@ Result UGCProcessor::PresetData::decode(const void *data, size_t bytes)
         seen[s] = true;
         if (auto r = decodeAssets(node, files[s], total); !r)
             return Result::fail("Slot " + String(s + 1) + " / " + r.getErrorMessage());
-        if (kinds[s] != (int)Kind::ir && (!files[s][0].bytes.isEmpty() || !files[s][1].bytes.isEmpty()))
+        if (!usesAsset((Kind)kinds[s]) && (!files[s][0].bytes.isEmpty() || !files[s][1].bytes.isEmpty()))
             return invalidGraph;
     }
     tree.removeChild(graph, nullptr);
@@ -398,7 +412,7 @@ Result UGCProcessor::PresetData::apply(UGCProcessor &p, int slot)
             return Result::fail(changed);
         if (auto r = validateModule(p, slot, expected, tree); !r)
             return r;
-        if (expected == Kind::ir)
+        if (usesAsset(expected))
         {
             juce::ScopedLock lock(p.metadata);
             for (int other = 0; other < slots; ++other)
@@ -406,15 +420,18 @@ Result UGCProcessor::PresetData::apply(UGCProcessor &p, int slot)
                     for (const auto &asset : p.assets[other])
                         total += asset.bytes.getSize();
             if (total > 64 * MiB)
-                return Result::fail("Embedded WAVs would exceed 64 MiB per rig. Clear unused IRs or use smaller files.");
+                return Result::fail("Embedded files would exceed 64 MiB per rig. Clear unused IRs or models or use smaller files.");
             const bool different = files[0][0].bytes != p.assets[slot][0].bytes ||
                                    files[0][1].bytes != p.assets[slot][1].bytes;
             p.assets[slot].swap(files[0]);
             if (different)
+            {
                 ++p.revision[slot];
+                p.modelStatus[slot].clear();
+            }
         }
         p.applyModuleParameters(slot, tree);
-        if (expected == Kind::ir)
+        if (usesAsset(expected))
             p.notify();
         return Result::ok();
     }
@@ -429,6 +446,7 @@ Result UGCProcessor::PresetData::apply(UGCProcessor &p, int slot)
             p.types[s] = kinds[s];
             p.visible[s] = shown[s];
             ++p.revision[s];
+            p.modelStatus[s].clear();
         }
         p.message = "Preset restored";
     }

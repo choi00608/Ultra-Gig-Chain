@@ -101,7 +101,7 @@ static void editorWorkflow(const juce::File &root)
     stableHardware();
     require(!view->getHorizontalScrollBar().isVisible() && view->getViewPositionX() == 0, "short board fits");
     editor.setSize(1240, 860);
-    for (auto kind : {Kind::eq, Kind::ir, Kind::preamp, Kind::reverbPlus})
+    for (auto kind : {Kind::eq, Kind::ir, Kind::preamp, Kind::reverbPlus, Kind::nam})
     {
         const auto slot = p.add(kind);
         editor.selectSlot(slot);
@@ -125,7 +125,7 @@ static void editorWorkflow(const juce::File &root)
         before.push_back(param->getValue());
     int pages = 0;
     editor.setSize(920, 690);
-    for (int slot = 0; slot < 12; ++slot)
+    for (int slot = 0; slot < 13; ++slot)
     {
         editor.selectSlot(slot);
         const auto k = p.kind(slot);
@@ -249,7 +249,7 @@ static void editorWorkflow(const juce::File &root)
     query->onTextChange();
     query->onReturnKey();
     require(results->getListBoxModel()->getNumRows() == 0 && p.factoryOrigin() == 27, "empty search");
-    std::cout << "Editor workflow passed: " << pages << " pages, 12 FX, 16 slots, search, automation and rig recall\n";
+    std::cout << "Editor workflow passed: " << pages << " pages, 13 FX, 16 slots, search, automation and rig recall\n";
 }
 static void editorPreviews(const juce::File &root)
 {
@@ -265,6 +265,11 @@ static void editorPreviews(const juce::File &root)
     int eq = ui.add(ugc::Kind::eq), mic = ui.add(ugc::Kind::ir), pre = ui.add(ugc::Kind::preamp);
     ui.factoryModule(pre, 5);
     const int plusSlot = ui.add(ugc::Kind::reverbPlus);
+    const int namSlot = ui.add(ugc::Kind::nam);
+    require(ui.loadNAM(namSlot, root.getChildFile("vendor/NeuralAmpModelerCore-0.6.2/example_models/lstm.nam")).isEmpty(),
+            "NAM preview model");
+    ui.setPlayConfigDetails(2, 2, 48000, 256);
+    ui.prepareToPlay(48000, 256);
     std::unique_ptr<juce::AudioProcessorEditor> editor(ui.createEditor());
     juce::Component::SafePointer<ugc::ui::ModuleHelpWindow> helpLifetime;
     for (auto item : {std::pair<int, const char *>{3, "amp"},
@@ -278,6 +283,7 @@ static void editorPreviews(const juce::File &root)
                       {5, "chorus"},
                       {7, "reverb"},
                       {plusSlot, "reverb-plus"},
+                      {namSlot, "nam"},
                       {2, "drive"}})
     {
         dynamic_cast<UGCEditor *>(editor.get())->selectSlot(item.first);
@@ -617,6 +623,7 @@ static void editorPreviews(const juce::File &root)
         std::array<bool, (size_t)ugc::Kind::count> documented{};
         for (const auto &check : {ReferenceCheck{6, "DELAY", "Tape motion", "흔들림"},
                                   ReferenceCheck{7, "REVERB", "Plate tank / Spring tank", "스프링"},
+                                  ReferenceCheck{namSlot, "NAM", "NAM capture", "모델"},
                                   ReferenceCheck{pre, "MIC PREAMP", "Mic Preamp", "포화"},
                                   ReferenceCheck{mic, "IR / WAV", "Mic A / Mic B", "극성"},
                                   ReferenceCheck{0, "GATE", "Noise & meters", "잡음"},
@@ -762,7 +769,7 @@ static void editorPreviews(const juce::File &root)
         for (int i = 0; i < ui.getParameters().size(); ++i)
             require(parameters[(size_t)i] == ui.getParameters()[i]->getValue(),
                     "help does not edit audio settings");
-        std::cout << "All 12 FX HELP navigation and bilingual parameter coverage passed\n";
+        std::cout << "All 13 FX HELP navigation and bilingual parameter coverage passed\n";
         std::cout << "Drive HELP navigation, Korean search, resizing, close/reopen and parameter isolation "
                      "passed\n";
         std::cout << "Bilingual HELP translation, cross-language search and reading-state checks passed\n";
@@ -889,9 +896,15 @@ void spikeChecks(const juce::File &, const juce::String &);
 void performanceChecks(const juce::File &, bool);
 void factoryRigChecks();
 void factoryRigDI(const juce::File &, int, const juce::File &);
+void namChecks(const juce::File &);
 int main(int argc, char **argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    if (argc > 2 && juce::String(argv[2]) == "--nam")
+    {
+        namChecks(juce::File(argv[1]));
+        return 0;
+    }
     if (argc > 2 && juce::String(argv[2]) == "--rigs")
     {
         factoryRigChecks();
@@ -1122,6 +1135,7 @@ int main(int argc, char **argv)
     if (argc > 1)
     {
         juce::File root(argv[1]);
+        namChecks(root);
         featureChecks(root);
         qualityChecks();
         advancedChecks(root);

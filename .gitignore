@@ -23,6 +23,7 @@ CMakeUserPresets.json
 *.flac
 *.mp3
 *.m4a
+*.[nN][aA][mM]
 *.ugc
 *.ugcp
 !/tests/fixtures/two_tap.wav

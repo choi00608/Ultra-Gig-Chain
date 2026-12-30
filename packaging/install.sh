@@ -11,7 +11,7 @@ Install or update AU, VST3 and Ultra Gig Chain.app together (macOS 12+, no sudo)
   bash install.sh --archive /path/UltraGigChain-VERSION-macOS-Universal.zip
   bash install.sh                         # Latest choi00608/Ultra-Gig-Chain release
   bash install.sh --repo OWNER/REPOSITORY
-  bash install.sh --repo OWNER/REPOSITORY --version 1.0.2
+  bash install.sh --repo OWNER/REPOSITORY --version 1.0.3
 
 Options:
   --archive FILE        Offline release archive; SHA256SUMS.txt must be beside it
@@ -63,7 +63,7 @@ os_version=$(/usr/bin/sw_vers -productVersion)
 [ -d "$user_root" ] || fail 'The --user-root folder must already exist.'
 user_root=$(cd "$user_root" && pwd -P)
 [ "$user_root" != / ] || fail 'The filesystem root is not a user folder.'
-[ -z "$requested_version" ] || valid_version "$requested_version" || fail 'Use a numeric version such as 1.0.2.'
+[ -z "$requested_version" ] || valid_version "$requested_version" || fail 'Use a numeric version such as 1.0.3.'
 state_dir="$user_root/Library/Application Support/UltraGigChain/Installer"
 if [ -z "$repository" ] && [ -f "$state_dir/state.plist" ]; then
     repository=$(plist "$state_dir/state.plist" Repository || true)
@@ -118,7 +118,7 @@ else
         tag=$(/usr/bin/plutil -extract tag_name raw -o - "$work/release.json") || fail 'Invalid GitHub release response.'
         [[ "$tag" = v* ]] || fail 'Release tag must be v followed by a numeric version.'
         version="${tag#v}"
-        valid_version "$version" || fail 'Release tag must look like v1.0.2.'
+        valid_version "$version" || fail 'Release tag must look like v1.0.3.'
     fi
     archive_name="UltraGigChain-$version-macOS-Universal.zip"
     archive="$work/$archive_name"; checksums="$work/SHA256SUMS.txt"

@@ -52,6 +52,8 @@ void UGCProcessor::cleanup()
 {
     for (auto &rt : runtimes)
     {
+        delete rt.spare.exchange(nullptr);
+        rt.modelLatency = 0;
         for (int lane = 0; lane < 2; ++lane)
         {
             delete rt.pending[lane].exchange(nullptr);
@@ -136,6 +138,11 @@ void UGCProcessor::prepareToPlay(double rate, int)
     for (auto &bin : inputSpectrum)
         bin = -96;
     tunerHz = 0;
+    // A restored session must be ready at sample zero, including offline bounces.
+    for (int s = 0; s < slots; ++s)
+        if (kind(s) == Kind::nam)
+            buildNAM(s);
+    serviceIRs();
     appliedGraph = requestedGraph();
     graphFade.active = false;
     graphFade.mix.reset(rate, .02);
@@ -927,6 +934,7 @@ int UGCProcessor::duplicate(int s)
     {
         juce::ScopedLock lock(metadata);
         assets[d] = assets[s];
+        modelStatus[d].clear();
         ++revision[d];
     }
     return d;
@@ -949,6 +957,8 @@ int UGCProcessor::graphLatency(const Graph &graph, int quality) const
     for (int s = 0; s < slots; ++s)
         if ((graph.mask & (1u << s)) && SlotDSP::nonlinear(graph.kinds[s]))
             result += qualityLatencies[(size_t)quality].load();
+        else if ((graph.mask & (1u << s)) && graph.kinds[s] == Kind::nam)
+            result += runtimes[s].modelLatency.load();
     return result;
 }
 void UGCProcessor::applyGraph(const Graph &graph, int quality)
@@ -1229,7 +1239,7 @@ void UGCProcessor::processBlock(juce::AudioBuffer<float> &b, juce::MidiBuffer &m
                 peakIn = std::max(peakIn, std::abs(x));
                 energyIn += x * x;
             }
-            detectorWrite = (detectorWrite + 1) % 1024;
+            detectorWrite = (detectorWrite + 1) % detectorHistorySize;
             if (++decimate >= 4)
             {
                 decimate = 0;
@@ -1304,6 +1314,8 @@ void UGCProcessor::processBlock(juce::AudioBuffer<float> &b, juce::MidiBuffer &m
 }
 juce::String UGCProcessor::loadIR(int s, int which, const juce::File &file)
 {
+    if (!juce::isPositiveAndBelow(s, slots) || kind(s) != Kind::ir || !juce::isPositiveAndBelow(which, 2))
+        return "Select an IR slot first.";
     if (file.getSize() > 32 * 1024 * 1024)
         return "WAV exceeds 32 MB.";
     juce::WavAudioFormat format;
@@ -1325,8 +1337,10 @@ juce::String UGCProcessor::loadIR(int s, int which, const juce::File &file)
                 if (slot != s || w != which)
                     total += assets[slot][w].bytes.getSize();
         if (total > 64 * 1024 * 1024)
-            return "Embedded IR budget is 64 MB per chain.";
-        assets[s][which] = {std::move(data), file.getFileName()};
+            return "Embedded IR and NAM budget is 64 MB per chain.";
+        if (kind(s) != Kind::ir)
+            return "The rig changed. Select the IR pedal again.";
+        assets[s][which] = {std::move(data), file.getFileName(), {}};
         ++revision[s];
         message = "Preparing IR...";
     }
@@ -1358,6 +1372,7 @@ juce::String UGCProcessor::irDetails(int s, int w) const
 void UGCProcessor::clearIR(int s, int w)
 {
     juce::ScopedLock lock(metadata);
+    if (kind(s) != Kind::ir) return;
     assets[s][w] = {};
     ++revision[s];
     notify();
@@ -1376,6 +1391,13 @@ void UGCProcessor::buildIRs()
 {
     for (int s = 0; s < slots && !threadShouldExit(); ++s)
     {
+        if (kind(s) == Kind::nam)
+        {
+            buildNAM(s);
+            continue;
+        }
+        if (runtimes[s].spare.load())
+            delete runtimes[s].spare.exchange(nullptr);
         if (kind(s) != Kind::ir)
             continue;
         std::array<float, 23> p{};
@@ -1490,7 +1512,7 @@ void UGCProcessor::buildIRs()
             latest += "/" + juce::String(runtimes[s].params[(int)Kind::ir][z]->load(), 4);
         for (int z = 20; z <= 22; ++z)
             latest += "/" + juce::String(runtimes[s].params[(int)Kind::ir][z]->load(), 4);
-        if (latest != signature)
+        if (latest != signature || kind(s) != Kind::ir)
             continue;
         signatures[s] = signature;
         if (failed)

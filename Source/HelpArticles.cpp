@@ -467,6 +467,19 @@ std::vector<Article> preampPages(HelpLanguage l)
     return pages;
 }
 
+std::vector<Article> namPages(HelpLanguage l)
+{
+    return {page(l, "NAM capture", "기타 신호에 .nam 파일의 학습된 응답을 적용합니다. Amp FX와 독립적으로 배치합니다.",
+        "Applies a learned response from a .nam file. Place this pedal anywhere in the chain, independently of Amp FX.", {
+        {"LOAD NAM", "표준 모노 WaveNet, LSTM, Linear 모델을 엽니다. 좌우 채널은 별도로 처리합니다. 표시된 주파수는 모델의 샘플레이트이며 SRC는 자동 변환을 뜻합니다. 정보가 없는 구형 파일은 48 kHz로 간주합니다.",
+         "Opens standard mono WaveNet, LSTM and Linear models. Each channel runs independently. SRC indicates conversion to the displayed capture rate. Older files without a rate use 48 kHz."},
+        {"INPUT / OUTPUT", "INPUT으로 모델을 구동하는 레벨과 포화 정도를 조절합니다. OUTPUT은 처리 후 음량입니다. 모델에 캐비넷이 이미 포함돼 있으면 Cabinet이나 IR을 추가할 필요가 없습니다.",
+         "INPUT changes the level driving the model and its saturation. OUTPUT trims the result. A full rig capture can already include a cabinet and microphone."},
+        {"CLEAR", "이 슬롯에서만 모델을 해제합니다. 파일이 없으면 모델 처리 없이 통과합니다. 원본 파일은 그대로 두며 저장한 페달·Rig·DAW 세션에는 모델 사본이 포함됩니다.",
+         "Removes this slot’s model without deleting the original file. An empty pedal passes audio through. Pedal presets, rigs and host sessions embed the model."}
+    }), moduleIO(l, Kind::nam)};
+}
+
 std::vector<Article> irPages(HelpLanguage l)
 {
     return {
@@ -1083,6 +1096,7 @@ const char *helpModuleName(Kind kind)
 {
     switch (kind)
     {
+        case Kind::nam: return "NAM";
         case Kind::ir: return "IR / WAV";
         case Kind::preamp: return "MIC PREAMP";
         case Kind::reverb: return "REVERB";
@@ -1106,6 +1120,11 @@ const std::vector<Article> &articles(Kind kind, HelpLanguage language)
     const size_t i = language == HelpLanguage::english ? 1 : 0;
     switch (kind)
     {
+        case Kind::nam:
+        {
+            static const Languages pages{namPages(HelpLanguage::korean), namPages(HelpLanguage::english)};
+            return pages[i];
+        }
         case Kind::ir:
         {
             static const Languages pages{irPages(HelpLanguage::korean), irPages(HelpLanguage::english)};

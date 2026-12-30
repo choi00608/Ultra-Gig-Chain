@@ -62,6 +62,27 @@ void realtimeChecks(const juce::File &root)
     callbackAllocations = callbackDeletes = 0;
     {
         UGCProcessor p;
+        for (int i = 0; i < slots; ++i) p.remove(i);
+        const int s = p.add(Kind::nam);
+        auto models = root.getChildFile("vendor/NeuralAmpModelerCore-0.6.2/example_models");
+        juce::MidiBuffer midi;
+        for (auto file : {"wavenet_a1_standard.nam", "lstm.nam", "A2.nam"})
+        {
+            require(p.loadNAM(s, models.getChildFile(file)).isEmpty(), "load NAM model");
+            p.setPlayConfigDetails(2, 2, 44100, 256);
+            p.prepareToPlay(44100, 256);
+            for (int n : {1, 7, 31, 64, 127, 256, 511})
+            {
+                juce::AudioBuffer<float> b(2, n);
+                fill(b, 0, 44100);
+                process(p, b, midi);
+            }
+            p.releaseResources();
+        }
+        require(!callbackAllocations && !callbackDeletes, "no callback new/delete during NAM inference");
+    }
+    {
+        UGCProcessor p;
         p.factoryRig(3);
         p.factoryModule(4, 8);
         const int preamp = p.add(Kind::preamp);

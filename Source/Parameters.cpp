@@ -22,7 +22,8 @@ juce::String name(Kind k)
 {
     static const char *names[] = {"Empty",  "EQ",      "Compressor", "Drive",
                                   "Amp FX", "Cabinet", "Mic Preamp", "IR / WAV",
-                                  "Delay",  "Phase Shifter", "Reverb", "Gate / Expander", "Reverb+"};
+                                  "Delay",  "Phase Shifter", "Reverb", "Gate / Expander", "Reverb+", "NAM"};
+    static_assert(std::size(names) == (size_t)Kind::count);
     return names[(int)k];
 }
 const std::vector<Spec> &specs(Kind k)

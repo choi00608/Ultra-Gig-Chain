@@ -1,5 +1,6 @@
 #pragma once
 #include "IRConvolver.h"
+#include "NamModel.h"
 #include "Parameters.h"
 #include <juce_dsp/juce_dsp.h>
 namespace ugc
@@ -33,6 +34,12 @@ struct Biquad
 };
 struct IRBank
 {
+    // File-backed effects share the two-lane swap and retirement queue.
+    Kind kind = Kind::ir;
+    std::unique_ptr<NamModel> model;
+    int modelRevision = 0;
+    bool played = false, stale = false;
+    int latency() const { return model ? model->latency() : 0; }
     IRConvolver a, b;
     juce::AudioBuffer<float> work, previousOutput;
     bool hasA = false, hasB = false;
@@ -54,6 +61,7 @@ struct IRBank
     }
     void reset()
     {
+        if (played) stale = true;
         a.reset();
         b.reset();
         levelsReady = false;
