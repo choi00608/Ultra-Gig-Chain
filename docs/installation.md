@@ -27,20 +27,20 @@ macOS 12 이상에서 Apple Silicon과 Intel을 모두 지원하는 Universal 2 
 ```
 
 - 설치하지 않고 파일과 대상 경로만 확인하려면 명령 끝에 `--check`를 붙이세요.
-- 특정 정식 버전을 지정할 때는 `--version 1.0.3`처럼 입력하세요. 의도적으로 이전 버전으로 되돌릴 때만 `--allow-downgrade`를 추가합니다.
-- 오프라인 설치는 같은 릴리스의 `install.sh`, `UltraGigChain-1.0.3-macOS-Universal.zip`, `SHA256SUMS.txt`를 한 폴더에 둔 뒤 해당 폴더에서 다음 명령을 실행하세요. ZIP은 원래 이름 그대로 압축 상태로 둡니다.
+- 특정 정식 버전을 지정할 때는 `--version 1.0.4`처럼 입력하세요. 의도적으로 이전 버전으로 되돌릴 때만 `--allow-downgrade`를 추가합니다.
+- 오프라인 설치는 같은 릴리스의 `install.sh`, `UltraGigChain-1.0.4-macOS-Universal.zip`, `SHA256SUMS.txt`를 한 폴더에 둔 뒤 해당 폴더에서 다음 명령을 실행하세요. ZIP은 원래 이름 그대로 압축 상태로 둡니다.
 
 ```sh
-/bin/bash install.sh --archive UltraGigChain-1.0.3-macOS-Universal.zip
+/bin/bash install.sh --archive UltraGigChain-1.0.4-macOS-Universal.zip
 ```
 
 ## 패키지로 설치
 
-`UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg`를 열고 설치할 항목을 선택하세요. 기본값은 세 형식 모두입니다. 패키지는 아래 표의 시스템 폴더에 설치하며 사용자 폴더의 이전 설치본은 그대로 남습니다. 기존에 터미널로 설치했다면 사용자 폴더의 복사본도 있는지 먼저 확인하세요.
+`UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg`를 열고 설치할 항목을 선택하세요. 기본값은 세 형식 모두입니다. 패키지는 아래 표의 시스템 폴더에 설치하며 사용자 폴더의 이전 설치본은 그대로 남습니다. 기존에 터미널로 설치했다면 사용자 폴더의 복사본도 있는지 먼저 확인하세요.
 
 ## ZIP으로 직접 설치
 
-`UltraGigChain-1.0.3-macOS-Universal.zip`을 풀고 Finder에서 **Shift + Command + G**로 아래 사용자 폴더를 엽니다. 폴더가 없으면 만든 뒤 필요한 번들을 통째로 복사하세요.
+`UltraGigChain-1.0.4-macOS-Universal.zip`을 풀고 Finder에서 **Shift + Command + G**로 아래 사용자 폴더를 엽니다. 폴더가 없으면 만든 뒤 필요한 번들을 통째로 복사하세요.
 
 | 항목 | 사용자 폴더 (터미널·ZIP) | 시스템 폴더 (패키지) |
 |---|---|---|

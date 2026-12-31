@@ -99,7 +99,8 @@ def main():
                     if path.is_file() and path.name != ".DS_Store":
                         z.write(path, Path(name) / path.relative_to(bundle.parent))
             z.write(updater, Path(name) / updater.name)
-            for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "docs/installation.md"):
+            for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "docs/installation.md",
+                         "packaging/licenses/THIRD-PARTY-LICENSES.txt", "packaging/licenses/AGPL-3.0.txt"):
                 z.write(ROOT / item, Path(name) / Path(item).name)
         unpacked = Path(temp) / "check"
         subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, unpacked], check=True)

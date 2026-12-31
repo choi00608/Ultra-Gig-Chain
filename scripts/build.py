@@ -21,6 +21,18 @@ if not a.verify_only:
  run(a.cmake, '-S', '.', '-B', 'build', '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=12.0')
  run(a.cmake, '--build', 'build', '--config', 'Release', '-j', a.jobs)
  run(str(ROOT/'build/UGCChecks_artefacts/Release/UGCChecks'), str(ROOT))
+juce = ROOT/'vendor/JUCE-9.0.5'
+eigen = ROOT/'vendor/eigen-bc3b39870ecb690a623a3f49149a358b95c5781d'
+notices = {
+ 'LICENSE': ROOT/'LICENSE',
+ 'THIRD_PARTY_NOTICES.md': ROOT/'THIRD_PARTY_NOTICES.md',
+ 'THIRD-PARTY-LICENSES.txt': ROOT/'packaging/licenses/THIRD-PARTY-LICENSES.txt',
+ 'AGPL-3.0.txt': ROOT/'packaging/licenses/AGPL-3.0.txt',
+ 'JUCE-LICENSE.md': juce/'LICENSE.md',
+ 'JUCE.spdx.json': juce/'JUCE.spdx.json',
+ 'Eigen-MPL2.txt': eigen/'COPYING.MPL2',
+ 'Eigen-BSD.txt': eigen/'COPYING.BSD',
+}
 base = ROOT/'build/UltraGigChain_artefacts/Release'
 products = [('AU','Ultra Gig Chain.component',pathlib.Path.home()/'Library/Audio/Plug-Ins/Components'),('VST3','Ultra Gig Chain.vst3',pathlib.Path.home()/'Library/Audio/Plug-Ins/VST3'),('Standalone','Ultra Gig Chain.app',pathlib.Path.home()/'Applications')]
 for folder,bundle,destination in products:
@@ -30,6 +42,10 @@ for folder,bundle,destination in products:
  inputs=list((ROOT/'cmake').glob('*.cmake'))+list((ROOT/'Source').glob('*.cpp'))+list((ROOT/'Source').glob('*.h'))+list((ROOT/'presets').glob('OJD *.ugcp'))+[ROOT/'CMakeLists.txt',ROOT/'THIRD_PARTY_NOTICES.md']
  if any(item.stat().st_mtime>executable.stat().st_mtime for item in inputs):
   raise RuntimeError('Source is newer than the bundle. Rebuild before verification/install.')
+ for notice, original in notices.items():
+  bundled = source/'Contents/Resources'/notice
+  if not bundled.is_file() or not original.stat().st_size or bundled.read_bytes() != original.read_bytes():
+   raise RuntimeError(f'{folder}: missing or outdated {notice}. Rebuild before verification/install.')
  for architecture in ('arm64','x86_64'):
   run('lipo',str(source/'Contents/MacOS/Ultra Gig Chain'),'-verify_arch',architecture)
  run('codesign','--verify','--deep','--strict',str(source))

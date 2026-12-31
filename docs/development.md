@@ -32,6 +32,7 @@ CMake가 PATH에 없다면 `--cmake /path/to/cmake`로 실행 파일을 지정�
 ```sh
 python3 scripts/build.py --verify-only
 ctest --test-dir build -C Release --output-on-failure
+python3 tests/check_notices.py
 ```
 
 첫 명령은 기존 산출물의 빌드 시점, 아키텍처와 서명을 확인합니다. CTest는 기본 검사와 별도 NAM·컨볼루션 검사를 실행합니다. CTest가 PATH에 없으면 CMake와 같은 폴더의 `ctest`를 지정합니다.
@@ -80,24 +81,24 @@ python3 scripts/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS.txt)
 ```
 
-`dist/`에서 같은 빌드의 네 파일을 한 세트로 관리하세요. 온라인 업데이트는 `v1.0.3`처럼 `v`와 세 자리 버전으로 구성한 정식 릴리스 태그를 사용합니다. 파일명을 바꾸면 업데이트 도구가 다운로드할 수 없습니다.
+`dist/`에서 같은 빌드의 네 파일을 한 세트로 관리하세요. 온라인 업데이트는 `v1.0.4`처럼 `v`와 세 자리 버전으로 구성한 정식 릴리스 태그를 사용합니다. 파일명을 바꾸면 업데이트 도구가 다운로드할 수 없습니다.
 
-| 1.0.3 릴리스 파일 | 용도 |
+| 1.0.4 릴리스 파일 | 용도 |
 |---|---|
-| `UltraGigChain-1.0.3-macOS-Universal.zip` | 사용자 설치용 세 번들, 업데이트 도구, 설치 안내, MIT 라이선스 및 외부 고지 |
-| `UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg` | 시스템 전체 설치용 패키지. AU, VST3, 앱을 각각 선택 가능 |
+| `UltraGigChain-1.0.4-macOS-Universal.zip` | 사용자 설치용 세 번들, 업데이트 도구, 설치 안내, MIT 라이선스 및 외부 고지 |
+| `UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg` | 시스템 전체 설치용 패키지. AU, VST3, 앱을 각각 선택 가능 |
 | `install.sh` | [터미널 설치 및 업데이트 도구](../packaging/install.sh). ZIP 안에도 같은 파일 포함 |
 | `SHA256SUMS.txt` | 위 세 파일의 SHA-256 |
 
 패키징 시 ZIP과 패키지를 다시 풀어 원본과 비교하고 아키텍처 및 코드 서명을 확인합니다. 패키지에는 관리자 권한으로 실행되는 별도 설치 스크립트가 없습니다. 추가 검사는 아래 명령을 사용합니다.
 
 ```sh
-python3 packaging/tests/check_terminal_installer.py dist/UltraGigChain-1.0.3-macOS-Universal.zip
-python3 packaging/verify_installer.py dist/UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg --check-choices
+python3 packaging/tests/check_terminal_installer.py dist/UltraGigChain-1.0.4-macOS-Universal.zip
+python3 packaging/verify_installer.py dist/UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg --check-choices
 ```
 
 첫 번째 검사는 임시 사용자 폴더와 모의 GitHub 응답으로 업데이트·개인 파일 보존·오류 복구를 검사합니다. 두 번째 검사는 macOS Installer에 가능한 일곱 가지 선택 조합을 조회합니다. 실제 시스템 폴더에는 설치하지 않습니다.
 
 ## 라이선스와 의존성
 
-자체 코드와 문서에는 [MIT 라이선스](../LICENSE)가 적용됩니다. JUCE 모듈은 [JUCE의 별도 조건](../THIRD_PARTY_NOTICES.md)을 따릅니다. 각 번들의 `Contents/Resources/`에 `THIRD_PARTY_NOTICES.md`, `JUCE-LICENSE.md`, `JUCE.spdx.json`, `Eigen-MPL2.txt`, `Eigen-BSD.txt`가 포함됩니다. 바이너리 공개 전 실제 사용 중인 JUCE 라이선스와 해당 배포 조건을 확인하세요.
+자체 코드와 문서에는 [MIT 라이선스](../LICENSE)가 적용됩니다. JUCE 9.0.5 모듈에는 AGPLv3 또는 JUCE 상용 라이선스가 적용됩니다. NAM Core와 nlohmann/json, Eigen의 조건은 [외부 구성 요소 고지](../THIRD_PARTY_NOTICES.md)를 확인하세요. 각 번들의 `Contents/Resources/`에 `LICENSE`, `THIRD_PARTY_NOTICES.md`, `JUCE-LICENSE.md`, `JUCE.spdx.json`, `Eigen-MPL2.txt`, `Eigen-BSD.txt`, [외부 라이선스 전문](../packaging/licenses/THIRD-PARTY-LICENSES.txt), [AGPLv3 원문](../packaging/licenses/AGPL-3.0.txt)이 포함됩니다. 빌드와 패키징 과정에서 여덟 파일을 각각 원본과 대조합니다. 바이너리 공개 전 실제 사용 중인 JUCE 라이선스와 해당 배포 조건을 확인하세요.

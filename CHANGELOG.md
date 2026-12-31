@@ -1,5 +1,10 @@
 # Ultra Gig Chain 변경 이력
 
+## 1.0.4
+
+- VST3 SDK, AudioUnitSDK, 그래픽·오디오 라이브러리와 NAM·JSON·Eigen 하위 코드의 [외부 고지](THIRD_PARTY_NOTICES.md)를 보완했습니다.
+- AU·VST3·Standalone과 ZIP에 외부 라이선스 및 AGPLv3 전문을 추가했습니다. 번들마다 고지 파일 8개를 검사합니다. 신호 처리와 저장 형식은 1.0.3과 같습니다.
+
 ## 1.0.3
 
 - **ADD FX → NAM → LOAD NAM**에서 기타 앰프나 페달의 `.nam` 캡처를 불러옵니다. Amp FX와 독립적으로 배치·복제·바이패스할 수 있습니다.

@@ -4,7 +4,7 @@
 
 기타를 오디오 인터페이스에 연결하고 페달부터 마이크 프리앰프까지 한 화면에서 조절하는 macOS용 기타 이펙트 체인입니다. 31개 Rig 중 하나를 골라 바로 연주하거나, 드라이브의 클리핑 곡선부터 캐비넷 앞 마이크의 각도까지 직접 다듬을 수 있습니다.
 
-**1.0.3** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
+**1.0.4** · macOS 12 이상 · Universal 2 (Apple Silicon / Intel) · AU · VST3 · Standalone
 
 [설치와 업데이트](docs/installation.md) · [사용 설명서](docs/user-guide.md) · [FX별 세부 설정](docs/controls.md) · [소스 빌드](docs/development.md) · [변경 이력](CHANGELOG.md)
 
@@ -32,8 +32,8 @@ Logic Pro에서는 **AU**, VST3를 지원하는 DAW에서는 **VST3**, DAW 없�
 
 ### 패키지 또는 ZIP으로 설치
 
-- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.3/UltraGigChain-1.0.3-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
-- **직접 복사**하려면 [UltraGigChain-1.0.3-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.3/UltraGigChain-1.0.3-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
+- **모든 사용자**에게 설치하려면 [UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.4/UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg)를 열고 필요한 형식을 선택하세요. 관리자 인증이 필요합니다.
+- **직접 복사**하려면 [UltraGigChain-1.0.4-macOS-Universal.zip](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.4/UltraGigChain-1.0.4-macOS-Universal.zip)을 풀고 [설치 안내](docs/installation.md)를 따르세요. GitHub의 **Source code** 파일에는 실행 파일이 없습니다.
 
 번들은 ad-hoc 서명 상태이며 패키지는 미서명입니다. Developer ID 서명과 Apple 공증이 없어 macOS가 실행을 차단할 수 있습니다. 설치 후에는 DAW를 다시 여세요.
 
@@ -95,6 +95,7 @@ JUCE 9.0.5, C++17, CMake를 사용합니다. NAM 런타임과 연결 코드는 �
 
 ## 라이선스
 
-Ultra Gig Chain의 자체 코드와 문서는 [MIT License](LICENSE)로 제공합니다. Copyright (c) 2026 choi00608.
-
-JUCE 및 외부 구성 요소에는 각각의 라이선스가 적용됩니다. [외부 구성 요소 고지](THIRD_PARTY_NOTICES.md)를 확인하세요.
+- 자체 코드와 문서 — [MIT 라이선스](LICENSE). Copyright (c) 2026 choi00608.
+- JUCE 9.0.5 — AGPLv3 또는 JUCE 상용 라이선스. [JUCE 및 외부 구성 요소 고지](THIRD_PARTY_NOTICES.md)
+- [NeuralAmpModelerCore 및 nlohmann/json](THIRD_PARTY_NOTICES.md#neural-amp-modeler-core-and-json-for-modern-c) — MIT 라이선스. [Eigen](THIRD_PARTY_NOTICES.md#eigen) — MPL 2.0 및 BSD 고지.
+- 1.0.4부터 각 번들의 `Contents/Resources/`에 [외부 라이선스 전문](packaging/licenses/THIRD-PARTY-LICENSES.txt)과 [AGPLv3 원문](packaging/licenses/AGPL-3.0.txt)을 포함합니다.
