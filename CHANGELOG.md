@@ -1,5 +1,10 @@
 # Ultra Gig Chain 변경 이력
 
+## 1.0.5
+
+- ZIP을 풀거나 AU·VST3·Standalone 번들의 `Contents/Resources/`를 열면 `THIRD_PARTY_NOTICES.md`에서 같은 폴더의 AGPLv3 원문과 외부 라이선스 전문을 오프라인으로 열 수 있습니다.
+- 패키징 단계에서 ZIP과 세 번들의 라이선스 링크와 대상 파일을 검사합니다. 라이선스 조건, 신호 처리, 파라미터와 프리셋 형식은 1.0.4와 같습니다.
+
 ## 1.0.4
 
 - VST3 SDK, AudioUnitSDK, 그래픽·오디오 라이브러리와 NAM·JSON·Eigen 하위 코드의 [외부 고지](THIRD_PARTY_NOTICES.md)를 보완했습니다.

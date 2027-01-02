@@ -20,6 +20,15 @@ def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
 
+def verify_offline_notices(folder):
+    index = (folder / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+    for name in ("LICENSE", "AGPL-3.0.txt", "THIRD-PARTY-LICENSES.txt"):
+        if f"]({name})" not in index or not (folder / name).is_file():
+            raise ValueError(f"Missing offline licence link or file in {folder}: {name}")
+    if "](packaging/licenses/" in index:
+        raise ValueError(f"Repository-only licence path in {folder}")
+
+
 def build_installer(work, verified, version, package):
     formats = [
         ("au", verified / Path(BUNDLES[0]).name, "/Library/Audio/Plug-Ins/Components", "Audio Unit (AU) — Logic Pro / GarageBand"),
@@ -99,13 +108,17 @@ def main():
                     if path.is_file() and path.name != ".DS_Store":
                         z.write(path, Path(name) / path.relative_to(bundle.parent))
             z.write(updater, Path(name) / updater.name)
-            for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "docs/installation.md",
-                         "packaging/licenses/THIRD-PARTY-LICENSES.txt", "packaging/licenses/AGPL-3.0.txt"):
-                z.write(ROOT / item, Path(name) / Path(item).name)
+            z.write(ROOT / "docs/installation.md", Path(name) / "installation.md")
+            # Reuse the verified bundle index and its sibling licence files.
+            resources = RELEASE / BUNDLES[0] / "Contents/Resources"
+            for item in ("LICENSE", "THIRD_PARTY_NOTICES.md", "THIRD-PARTY-LICENSES.txt", "AGPL-3.0.txt"):
+                z.write(resources / item, Path(name) / item)
         unpacked = Path(temp) / "check"
         subprocess.run(["/usr/bin/ditto", "-x", "-k", archive, unpacked], check=True)
+        verify_offline_notices(unpacked / name)
         for item in BUNDLES:
             bundle = unpacked / name / Path(item).name
+            verify_offline_notices(bundle / "Contents/Resources")
             subprocess.run(["codesign", "--verify", "--deep", "--strict", bundle], check=True)
             subprocess.run(["diff", "-qr", "-x", ".DS_Store", RELEASE / item, bundle], check=True)
         package = Path(temp) / (name + "-unsigned.pkg")

@@ -44,7 +44,10 @@ for folder,bundle,destination in products:
   raise RuntimeError('Source is newer than the bundle. Rebuild before verification/install.')
  for notice, original in notices.items():
   bundled = source/'Contents/Resources'/notice
-  if not bundled.is_file() or not original.stat().st_size or bundled.read_bytes() != original.read_bytes():
+  expected = original.read_bytes()
+  if notice == 'THIRD_PARTY_NOTICES.md':
+   expected = expected.replace(b'](packaging/licenses/', b'](')
+  if not bundled.is_file() or not expected or bundled.read_bytes() != expected:
    raise RuntimeError(f'{folder}: missing or outdated {notice}. Rebuild before verification/install.')
  for architecture in ('arm64','x86_64'):
   run('lipo',str(source/'Contents/MacOS/Ultra Gig Chain'),'-verify_arch',architecture)

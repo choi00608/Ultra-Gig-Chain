@@ -2,7 +2,7 @@
 
 ## JUCE 9.0.5
 
-Ultra Gig Chain uses JUCE by Raw Material Software Limited. The JUCE framework modules are available under the [GNU AGPLv3](https://www.gnu.org/licenses/agpl-3.0.en.html) or the [JUCE 9 commercial licence](https://juce.com/legal/juce-9-licence/). The project's [MIT License](LICENSE) applies to its original code and documentation. JUCE and the components it bundles retain their own licences.
+Ultra Gig Chain uses JUCE by Raw Material Software Limited. The JUCE framework modules are available under the [GNU AGPLv3](packaging/licenses/AGPL-3.0.txt) or the [JUCE 9 commercial licence](https://juce.com/legal/juce-9-licence/). The project's [MIT License](LICENSE) applies to its original code and documentation. JUCE and the components it bundles retain their own licences.
 
 - [Framework licence and notices at tag 9.0.5](https://github.com/juce-framework/JUCE/blob/9.0.5/LICENSE.md)
 - [Dependencies and licences in the JUCE SPDX inventory](https://github.com/juce-framework/JUCE/blob/9.0.5/JUCE.spdx.json)

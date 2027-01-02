@@ -4,7 +4,7 @@
 
 Ultra Gig Chain is a macOS guitar effects processor from **WhiteSnake Studios**. Plug your guitar into an audio interface and choose one of **31 factory rigs**, or build a signal chain from the first pedal to the mic preamp. Shape a drive pedal's clipping curve, load a NAM capture or move a virtual mic across the face of a speaker while you play.
 
-**1.0.4** · macOS 12 or later · Universal 2 (Apple Silicon and Intel) · AU, VST3 and Standalone
+**1.0.5** · macOS 12 or later · Universal 2 (Apple Silicon and Intel) · AU, VST3 and Standalone
 
 [Download the latest release](https://github.com/choi00608/Ultra-Gig-Chain/releases/latest) · [Install](#installation) · [Dial in your first tone](#dial-in-your-first-tone) · [Load a NAM model](#load-a-nam-model)
 
@@ -32,8 +32,8 @@ For subsequent updates, run the installed script. Your rigs and individual gear 
 
 ### Package and manual installation
 
-- To install for **all users**, open the [1.0.4 macOS package](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.4/UltraGigChain-1.0.4-macOS-Universal-unsigned.pkg) and select the formats you want. The installer requires administrator approval.
-- For **manual installation**, extract the [1.0.4 Universal ZIP](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.4/UltraGigChain-1.0.4-macOS-Universal.zip). Copy the `.component` to `~/Library/Audio/Plug-Ins/Components/`, the `.vst3` to `~/Library/Audio/Plug-Ins/VST3/` and the `.app` to `~/Applications/`. GitHub's **Source code** archives contain the project files for developers.
+- To install for **all users**, open the [1.0.5 macOS package](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.5/UltraGigChain-1.0.5-macOS-Universal-unsigned.pkg) and select the formats you want. The installer requires administrator approval.
+- For **manual installation**, extract the [1.0.5 Universal ZIP](https://github.com/choi00608/Ultra-Gig-Chain/releases/download/v1.0.5/UltraGigChain-1.0.5-macOS-Universal.zip). Copy the `.component` to `~/Library/Audio/Plug-Ins/Components/`, the `.vst3` to `~/Library/Audio/Plug-Ins/VST3/` and the `.app` to `~/Applications/`. GitHub's **Source code** archives contain the project files for developers.
 
 The app and plug-ins have ad hoc signatures. The package is unsigned. These releases lack Developer ID signing and Apple notarization, so macOS may block them. See the [installation guide in Korean](docs/installation.md) for troubleshooting. Reopen your DAW after installation.
 
